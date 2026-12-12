@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRIO CENTER — One Destination. Three Experiences.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'warm-orange': '#F59E0B',
+            'cream': '#F8F5EF',
+            'dark-bg': '#101827',
+            'dark-card': '#1C2430',
+            'dark-elevated': '#222B3A'
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', '"Cairo"', 'sans-serif'],
+            body: ['"Inter"', '"Cairo"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col bg-[#F8F5EF] dark:bg-[#101827] text-slate-900 dark:text-white font-body antialiased selection:bg-warm-orange selection:text-slate-950">
+  <div id="trioNavbar"></div>
+
+  <main id="homeMain" class="flex-1"></main>
+
+  <footer id="homeFooter" class="border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500 dark:text-slate-400"></footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    TrioApp.renderNavbar('home');
+
+    function renderHome() {
+      const t = TrioApp.t;
+      const lang = TrioApp.getLang();
+      const statusMap = TrioApp.load(TrioApp.KEYS.DEPT_STATUS, TrioApp.DEFAULT_DEPT_STATUS);
+      const offers = TrioApp.load(TrioApp.KEYS.OFFERS, TrioApp.DEFAULT_OFFERS);
+      const services = TrioApp.load(TrioApp.KEYS.SERVICES, TrioApp.DEFAULT_SERVICES);
+
+      const floorCards = [
+        {
+          dept: 'Auto Zone',
+          floor: t('GROUND FLOOR', 'الدور الأرضي'),
+          title: t('Auto Zone', 'منطقة السيارات والصيانة'),
+          desc: t('Express foam wash, full ceramic detailing, oil & filter service, and OBD2 computer diagnostics in dedicated service bays.', 'غسيل فوم سريع، تلميع وعناية كاملة، تغيير زيوت وفلاتر، وفحص كمبيوتر شامل في محطات مجهزة.'),
+          cap: t('5 Bays Active', '5 محطات صيانة'),
+          cta: t('Book Bay →', 'احجز الآن ←'),
+          img: 'assets/images/floor-auto.jpg',
+          icon: 'directions_car',
+          floorBadgeCls: 'text-emerald-300',
+          iconCls: 'text-emerald-400',
+          ctaCls: 'text-emerald-600 dark:text-emerald-400'
+        },
+        {
+          dept: 'Cafe',
+          floor: t('FIRST FLOOR', 'الدور الأول'),
+          title: t('TRIO Cafe Lounge', 'تريو كافيه لاونج'),
+          desc: t('Artisan specialty coffee, fresh smoothies, and gourmet sandwiches served at indoor tables, VIP lounge, or outdoor terrace.', 'قهوة مختصة، عصائر طازجة، وساندويتشات فاخرة تُقدم على طاولات الصالة أو التراس الخارجي.'),
+          cap: t('6 Tables Ready', '6 طاولات جاهزة'),
+          cta: t('Reserve Table →', 'اطلب من الكافيه ←'),
+          img: 'assets/images/floor-cafe.jpg',
+          icon: 'local_cafe',
+          floorBadgeCls: 'text-amber-300',
+          iconCls: 'text-warm-orange',
+          ctaCls: 'text-amber-600 dark:text-warm-orange'
+        },
+        {
+          dept: 'PlayStation',
+          floor: t('SECOND FLOOR', 'الدور الثاني'),
+          title: t('Trio Gaming Arena', 'صالة تريو للألعاب'),
+          desc: t('Soundproof VIP PlayStation 5 suites with 4K OLED screens and pro gaming halls — order cafe drinks straight to your room.', 'غرف VIP عازلة للصوت مع شاشات 4K OLED وأجهزة PS5 — مع إمكانية طلب مشروبات الكافيه لغرفتك.'),
+          cap: t('VIP Rooms & Halls', 'غرف VIP وصالات'),
+          cta: t('Book Room →', 'احجز غرفة ←'),
+          img: 'assets/images/floor-gaming.jpg',
+          icon: 'sports_esports',
+          floorBadgeCls: 'text-sky-300',
+          iconCls: 'text-sky-400',
+          ctaCls: 'text-sky-600 dark:text-sky-400'
+        }
+      ];
+
+      const activeFloorsCount = floorCards.filter(f => statusMap[f.dept] !== false).length;
+      const heroFloorBadgeText = activeFloorsCount === 0
+        ? t('ALL FLOORS PAUSED', 'جميع الطوابق متوقفة')
+        : t(`${activeFloorsCount} / 3 FLOORS ACTIVE`, `${activeFloorsCount} / 3 طوابق نشطة`);
+      const heroFloorBadgeCls = activeFloorsCount === 3
+        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+        : activeFloorsCount > 0
+          ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+          : 'bg-red-500/20 text-red-300 border-red-500/30';
+
+      const floorCardsHtml = floorCards.map(f => {
+        const isOpen = statusMap[f.dept] !== false;
+        return `
+          <article class="card-hover visual-card rounded-2xl bg-white dark:bg-[#1C2430] border ${isOpen ? 'border-slate-200 dark:border-slate-800' : 'border-red-500/40'} overflow-hidden flex flex-col shadow-lg">
+            <div class="h-48 relative overflow-hidden bg-slate-900">
+              <img src="${f.img}" alt="${f.title}" class="w-full h-full object-cover ${isOpen ? '' : 'grayscale opacity-50'}">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#101827] via-black/25 to-transparent"></div>
+              <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded bg-black/65 backdrop-blur ${f.floorBadgeCls} font-mono text-xs">${f.floor}</span>
+                <span class="px-2.5 py-1 rounded-full font-mono text-[11px] font-bold backdrop-blur border ${isOpen ? 'bg-emerald-500/25 text-emerald-300 border-emerald-500/40' : 'bg-red-500/25 text-red-300 border-red-500/40'}">
+                  ${isOpen ? t('OPEN', 'مفتوح') : t('CLOSED', 'مغلق')}
+                </span>
+              </div>
+              ${!isOpen ? `
+                <div class="absolute inset-0 bg-black/45 flex items-center justify-center pointer-events-none">
+                  <span class="sold-out-stamp">${t('CLOSED', 'مغلق مؤقتاً')}</span>
+                </div>
+              ` : ''}
+              <div class="absolute bottom-3 ${lang === 'ar' ? 'right-4 left-4' : 'left-4 right-4'} flex items-center justify-between text-white">
+                <h3 class="font-display font-bold text-xl">${f.title}</h3>
+                <span class="material-symbols-outlined text-3xl ${f.iconCls}">${f.icon}</span>
+              </div>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${f.desc}</p>
+              <div class="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-500 dark:text-slate-400">
+                <span>${f.cap}</span>
+                ${isOpen
+                  ? `<a href="booking.html?dept=${encodeURIComponent(f.dept)}" class="${f.ctaCls} font-semibold hover:underline">${f.cta}</a>`
+                  : `<span class="text-red-500 font-bold cursor-not-allowed">${t('Temporarily Closed', 'مغلق مؤقتاً')}</span>`
+                }
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      const offersHtml = offers.map(o => {
+        const title = lang === 'ar' ? (o.titleAr || o.title) : o.title;
+        const desc = lang === 'ar' ? (o.descAr || o.desc) : o.desc;
+        const badge = lang === 'ar' ? (o.badgeAr || o.badge) : o.badge;
+        const isDeptOpen = statusMap[o.dept] !== false;
+        return `
+          <article class="card-hover visual-card rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col shadow-lg">
+            <div class="relative h-48 overflow-hidden bg-slate-900">
+              <img src="${o.image}" alt="${title}" class="w-full h-full object-cover ${isDeptOpen ? '' : 'grayscale opacity-55'}">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#101827] via-transparent to-transparent"></div>
+              <span class="absolute top-3 ${lang === 'ar' ? 'right-3' : 'left-3'} px-3 py-1 rounded-full bg-warm-orange text-slate-950 font-mono text-xs font-extrabold shadow">
+                ${badge}
+              </span>
+              <span class="absolute bottom-3 ${lang === 'ar' ? 'right-3' : 'left-3'} px-2.5 py-1 rounded-md bg-black/60 backdrop-blur text-white font-mono text-[11px]">
+                ${TrioApp.deptLabel(o.dept)}
+              </span>
+              ${!isDeptOpen ? `
+                <div class="absolute inset-0 bg-black/40 flex items-center justify-center pointer-events-none">
+                  <span class="sold-out-stamp sold-out-stamp-sm">${t('CLOSED', 'مغلق مؤقتاً')}</span>
+                </div>
+              ` : ''}
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+              <div>
+                <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">${title}</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">${desc}</p>
+              </div>
+              <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div class="flex items-baseline gap-2">
+                  <span class="font-mono font-extrabold text-xl text-amber-600 dark:text-warm-orange">${o.offerPrice} EGP</span>
+                  <span class="font-mono text-xs text-slate-400 line-through">${o.originalPrice} EGP</span>
+                </div>
+                ${isDeptOpen
+                  ? `<a href="booking.html?offer=${o.id}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-warm-orange hover:bg-amber-400 text-slate-950 font-bold text-xs shadow transition-all">
+                      <span>${t('Claim Offer', 'احجز العرض')}</span>
+                      <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                    </a>`
+                  : `<span class="text-xs font-mono font-bold text-red-500">${t('Closed', 'مغلق')}</span>`
+                }
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      const markedNew = services.filter(s => s.featured === true);
+      const newServices = markedNew.length > 0 ? markedNew : services.slice(0, 4);
+      const featuredServicesHtml = newServices.map(s => {
+        const sName = lang === 'ar' ? (s.nameAr || s.name) : s.name;
+        const isSoldOut = s.soldOut === true;
+        const isDeptOpen = statusMap[s.dept] !== false;
+        const unavailable = isSoldOut || !isDeptOpen;
+        return `
+          <div class="card-hover visual-card ${unavailable ? 'sold-out-card' : ''} rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col shadow">
+            <div class="relative h-36 overflow-hidden bg-slate-900">
+              <img src="${s.image}" alt="${sName}" class="w-full h-full object-cover ${unavailable ? 'grayscale opacity-55' : ''}">
+              ${isSoldOut ? `
+                <div class="absolute inset-0 bg-black/50 flex items-center justify-center">
+                  <span class="sold-out-stamp sold-out-stamp-sm">${t('SOLD OUT', 'نفذت الكمية')}</span>
+                </div>
+              ` : (!isDeptOpen ? `
+                <div class="absolute inset-0 bg-black/50 flex items-center justify-center">
+                  <span class="sold-out-stamp sold-out-stamp-sm">${t('CLOSED', 'مغلق مؤقتاً')}</span>
+                </div>
+              ` : '')}
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-2">
+              <div>
+                <span class="font-mono text-[10px] uppercase text-amber-600 dark:text-warm-orange font-semibold">${TrioApp.deptLabel(s.dept)}</span>
+                <h4 class="font-display font-bold text-sm mt-0.5">${sName}</h4>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
+                <span class="font-mono font-bold text-sm text-emerald-600 dark:text-emerald-400">${s.price} EGP</span>
+                ${unavailable
+                  ? `<span class="text-xs font-mono font-semibold text-red-500">${isSoldOut ? t('Sold Out', 'نفذ') : t('Closed', 'مغلق')}</span>`
+                  : `<a href="booking.html?dept=${encodeURIComponent(s.dept)}" class="text-xs font-semibold text-amber-600 dark:text-warm-orange hover:underline">${t('Order →', 'اطلب ←')}</a>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('homeMain').innerHTML = `
+        <!-- Hero Section -->
+        <section class="hero-mesh border-b border-slate-200 dark:border-slate-800/80 py-12 sm:py-16">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-12 gap-10 items-center">
+              <div class="lg:col-span-6 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-warm-orange font-mono text-xs font-semibold">
+                  <span class="w-2 h-2 rounded-full ${activeFloorsCount > 0 ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}"></span>
+                  <span>${t('LIVE MULTI-FLOOR COMPLEX', 'مجمع متكامل من 3 طوابق')} • ${heroFloorBadgeText}</span>
+                </div>
+                <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[52px] ${lang === 'ar' ? 'leading-[1.42]' : 'leading-[1.12] tracking-tight'} text-slate-900 dark:text-white">
+                  ${t('One Destination.', 'وجهة واحدة.')}<br>
+                  <span class="text-amber-600 dark:text-warm-orange">${t('Three Complete Worlds.', 'ثلاث تجارب متكاملة.')}</span>
+                </h1>
+                <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
+                  ${t(
+                    'Drop your car for precision diagnostics or foam detailing on the Ground Floor, unwind with specialty coffee on the First Floor, or compete in private PS5 suites on the Second Floor — all connected on one unified tab.',
+                    'اترك سيارتك للفحص أو الغسيل الفوم في الدور الأرضي، واستمتع بالقهوة المختصة في الكافيه بالدور الأول، أو العب في غرف البلايستيشن 5 VIP بالدور الثاني — كل ده بفاتورة واحدة موحدة.'
+                  )}
+                </p>
+                <div class="flex flex-wrap items-center gap-4 pt-2">
+                  <a href="booking.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-warm-orange hover:bg-amber-400 text-slate-950 font-bold text-base shadow-lg shadow-amber-500/20 transition-all">
+                    <span class="material-symbols-outlined">calendar_add_on</span>
+                    <span>${t('Book a Service Now', 'احجز أو اطلب الآن')}</span>
+                  </a>
+                  <a href="staff-portal.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white dark:bg-[#1C2430] hover:border-warm-orange border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-semibold text-base transition-all">
+                    <span class="material-symbols-outlined text-warm-orange">badge</span>
+                    <span>${t('Staff & Admin Portal', 'بوابة الموظفين والإدارة')}</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Hero Image with Dynamic Active Floors Count -->
+              <div class="lg:col-span-6">
+                <div class="visual-card rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-2xl relative">
+                  <img src="assets/images/hero-center.jpg" alt="TRIO CENTER Complex" class="w-full h-72 sm:h-80 lg:h-96 object-cover">
+                  <div class="absolute inset-0 bg-gradient-to-t from-[#101827] via-black/20 to-transparent"></div>
+                  <div class="absolute bottom-5 ${lang === 'ar' ? 'right-5 left-5' : 'left-5 right-5'} flex items-center justify-between gap-2">
+                    <div>
+                      <span class="font-mono text-[11px] text-warm-orange uppercase font-semibold">${t('TRIO CENTER FLAGSHIP', 'تريو سنتر المتكامل')}</span>
+                      <div class="font-display font-bold text-xl text-white">${t('Live Floor Availability', 'حالة الطوابق المباشرة')}</div>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-lg backdrop-blur font-mono text-xs font-bold border ${heroFloorBadgeCls}">
+                      ${heroFloorBadgeText}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Three Experiences Cards (Merged Live Open/Closed Status + Stamps) -->
+        <section class="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+            <div>
+              <span class="font-mono text-xs font-semibold text-amber-600 dark:text-warm-orange uppercase tracking-wider">${t('Explore TRIO CENTER', 'استكشف تريو سنتر')}</span>
+              <h2 class="font-display font-bold text-2xl sm:text-3xl mt-1">${t('Three Floors, One Seamless Experience', 'ثلاثة طوابق، تجربة واحدة متكاملة')}</h2>
+            </div>
+            <a href="booking.html" class="text-sm font-semibold text-amber-600 dark:text-warm-orange hover:underline">${t('Start Multi-Service Booking →', 'ابدأ الحجز الموحد ←')}</a>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-6">${floorCardsHtml}</div>
+        </section>
+
+        <!-- New Services & Exclusive Offers Section -->
+        <section class="py-12 border-t border-slate-200 dark:border-slate-800/80 bg-slate-100/50 dark:bg-[#0B111D]/50">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <div>
+              <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3">
+                <div>
+                  <span class="font-mono text-xs font-semibold text-amber-600 dark:text-warm-orange uppercase tracking-wider">${t('SPECIAL PACKAGES', 'باقات وعروض حصرية')}</span>
+                  <h2 class="font-display font-bold text-2xl sm:text-3xl mt-1">${t('Exclusive Cross-Floor Offers', 'أقوى العروض والباقات الجديدة')}</h2>
+                </div>
+                <a href="booking.html" class="text-sm font-semibold text-amber-600 dark:text-warm-orange hover:underline">${t('View All Services →', 'عرض كل الخدمات ←')}</a>
+              </div>
+              <div class="grid md:grid-cols-3 gap-6">${offersHtml}</div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-5">
+                <h3 class="font-display font-bold text-xl">${t('New & Popular Services', 'أحدث الخدمات والأصناف المميزة')}</h3>
+                <a href="booking.html" class="text-xs font-semibold text-amber-600 dark:text-warm-orange hover:underline">${t('Full Menu →', 'القائمة الكاملة ←')}</a>
+              </div>
+              <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">${featuredServicesHtml}</div>
+            </div>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('homeFooter').textContent = t(
+        'TRIO CENTER Management System • Unified Multi-Department Operations',
+        'نظام إدارة TRIO CENTER • تشغيل موحد لجميع الأقسام'
+      );
+    }
+
+    renderHome();
+    window.addEventListener('trio:langchange', renderHome);
+    window.addEventListener('storage', (e) => {
+      if (e.key && e.key.startsWith('trio_')) {
+        renderHome();
+      }
+    });
+  </script>
+</body>
+</html>

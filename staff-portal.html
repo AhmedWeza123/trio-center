@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRIO CENTER — Staff Portal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'warm-orange': '#F59E0B',
+            'cream': '#F8F5EF',
+            'dark-bg': '#101827',
+            'dark-card': '#1C2430',
+            'dark-elevated': '#222B3A'
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', '"Cairo"', 'sans-serif'],
+            body: ['"Inter"', '"Cairo"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col bg-[#F8F5EF] dark:bg-[#101827] text-slate-900 dark:text-white font-body antialiased">
+  <div id="trioNavbar"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div id="portalHeader" class="max-w-2xl mb-10"></div>
+    <div id="portalGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch"></div>
+
+    <!-- Unified Username + Password Sign In Modal -->
+    <div id="loginModal" class="hidden !mt-0 fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-700 p-6 sm:p-8 shadow-2xl space-y-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <span id="modalAuthBadge" class="font-mono text-xs text-amber-600 dark:text-warm-orange uppercase">STAFF AUTHENTICATION</span>
+            <h3 id="modalPortalTitle" class="font-display font-bold text-2xl mt-0.5">Sign In</h3>
+          </div>
+          <button type="button" id="closeModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <div id="loginErrorBox" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-600 dark:text-red-300 text-sm"></div>
+
+        <form id="portalAuthForm" class="space-y-4">
+          <div>
+            <label id="lblUsername" for="authUsername" class="block text-sm font-semibold mb-1.5">Username</label>
+            <input id="authUsername" type="text" required autocomplete="username" placeholder="Enter username"
+              class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-4 py-3 text-sm font-mono focus:ring-2 focus:ring-warm-orange focus:border-warm-orange">
+          </div>
+          <div>
+            <label id="lblPassword" for="authPassword" class="block text-sm font-semibold mb-1.5">Password</label>
+            <input id="authPassword" type="password" required autocomplete="current-password" placeholder="••••••••"
+              class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-4 py-3 text-sm font-mono focus:ring-2 focus:ring-warm-orange focus:border-warm-orange">
+          </div>
+          <button id="submitLoginBtn" type="submit"
+            class="w-full py-3.5 rounded-xl bg-warm-orange hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-md transition-all">
+            Sign In to Workspace
+          </button>
+        </form>
+
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-500 dark:text-slate-400">
+          <span id="demoCredPrefix">Demo Credentials:</span> <span id="demoHint" class="text-amber-600 dark:text-warm-orange font-semibold"></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script>
+    TrioApp.renderNavbar('staff');
+    let selectedPortalKey = 'auto';
+
+    const modal = document.getElementById('loginModal');
+    const titleEl = document.getElementById('modalPortalTitle');
+    const hintEl = document.getElementById('demoHint');
+    const errBox = document.getElementById('loginErrorBox');
+    const userIn = document.getElementById('authUsername');
+    const passIn = document.getElementById('authPassword');
+
+    function getPortalUsersList() {
+      const usersObj = TrioApp.getUsers ? TrioApp.getUsers() : TrioApp.PORTAL_USERS;
+      return Object.values(usersObj);
+    }
+
+    function renderPortal() {
+      const t = TrioApp.t;
+      document.getElementById('portalHeader').innerHTML = `
+        <span class="font-mono text-xs font-semibold text-amber-600 dark:text-warm-orange uppercase tracking-wider">${t('AUTHORIZED ACCESS ONLY', 'دخول مصرح به فقط')}</span>
+        <h1 class="font-display font-extrabold text-3xl sm:text-4xl mt-1">${t('Staff & Admin Portal', 'بوابة الموظفين والإدارة')}</h1>
+        <p class="text-slate-600 dark:text-slate-300 mt-2 text-sm sm:text-base">
+          ${t('Select your department below and sign in using your assigned Username and Password.', 'اختر قسمك وسجل الدخول باسم المستخدم وكلمة المرور المخصصة.')}
+        </p>
+      `;
+
+      const portals = [
+        {
+          key: 'auto',
+          floor: t('GROUND FLOOR', 'الدور الأرضي'),
+          title: t('Auto Zone Staff', 'إدارة قسم السيارات'),
+          desc: t('Manage car wash bays, maintenance orders, Sold Out items, and customer checkout.', 'إدارة محطات الغسيل والصيانة، حالة الأصناف (Sold Out)، وتحصيل الفواتير.'),
+          icon: 'directions_car',
+          iconWrap: 'bg-emerald-500/15 text-emerald-500',
+          img: 'assets/images/floor-auto.jpg'
+        },
+        {
+          key: 'cafe',
+          floor: t('FIRST FLOOR', 'الدور الأول'),
+          title: t('Cafe Staff', 'إدارة الكافيه'),
+          desc: t('Handle table orders, mark out-of-stock drinks/cakes as Sold Out, and track daily revenue.', 'إدارة طلبات الطاولات، تحديد الأصناف المنتهية (Sold Out) دون إخفائها، ومتابعة الإيرادات.'),
+          icon: 'local_cafe',
+          iconWrap: 'bg-amber-500/15 text-warm-orange',
+          img: 'assets/images/floor-cafe.jpg'
+        },
+        {
+          key: 'gaming',
+          floor: t('SECOND FLOOR', 'الدور الثاني'),
+          title: t('Gaming Staff', 'إدارة البلايستيشن'),
+          desc: t('Manage VIP PlayStation suites, hall consoles, room availability, and combined billing.', 'إدارة غرف الـ VIP وصالات الألعاب، حالة الغرف، والفوترة المجمعة.'),
+          icon: 'sports_esports',
+          iconWrap: 'bg-sky-500/15 text-sky-400',
+          img: 'assets/images/floor-gaming.jpg'
+        },
+        {
+          key: 'admin',
+          floor: t('MANAGEMENT', 'الإدارة العليا'),
+          title: t('Admin Panel', 'لوحة الأدمن الرئيسية'),
+          desc: t('Unified customer invoices by name & phone, cross-floor settlement, catalog & XML export.', 'تجميع فواتير العملاء بالاسم والهاتف، تصفية الحسابات بين الأقسام، وإدارة النظام.'),
+          icon: 'admin_panel_settings',
+          iconWrap: 'bg-purple-500/15 text-purple-400',
+          img: 'assets/images/hero-center.jpg'
+        }
+      ];
+
+      document.getElementById('portalGrid').innerHTML = portals.map(p => `
+        <div class="visual-card rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between h-full shadow-md">
+          <div>
+            <div class="h-28 relative overflow-hidden bg-slate-900">
+              <img src="${p.img}" alt="${p.title}" class="w-full h-full object-cover opacity-80">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#1C2430] via-black/30 to-transparent"></div>
+              <div class="absolute bottom-2 left-3 right-3 flex items-center justify-between">
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-black/60 text-white">${p.floor}</span>
+                <div class="w-9 h-9 rounded-lg ${p.iconWrap} backdrop-blur flex items-center justify-center">
+                  <span class="material-symbols-outlined text-xl">${p.icon}</span>
+                </div>
+              </div>
+            </div>
+            <div class="p-5 space-y-2">
+              <h2 class="font-display font-bold text-xl">${p.title}</h2>
+              <p class="text-sm text-slate-600 dark:text-slate-300">${p.desc}</p>
+            </div>
+          </div>
+          <div class="px-5 pb-5 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <button type="button" data-portal="${p.key}"
+              class="portal-signin-btn w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-warm-orange hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-sm transition-all">
+              <span class="material-symbols-outlined text-[18px]">login</span>
+              <span>${t('Sign In', 'تسجيل الدخول')}</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.portal-signin-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedPortalKey = btn.dataset.portal;
+          const allUsers = getPortalUsersList();
+          const cfg = allUsers.find(u => u.role === selectedPortalKey) || TrioApp.PORTAL_USERS[selectedPortalKey];
+          const label = TrioApp.getLang() === 'ar' ? (cfg.labelAr || cfg.label) : cfg.label;
+          titleEl.textContent = label + ' — ' + t('Sign In', 'تسجيل الدخول');
+          hintEl.textContent = cfg.username + ' / ' + cfg.password;
+          errBox.classList.add('hidden');
+          userIn.value = '';
+          passIn.value = '';
+          modal.classList.remove('hidden');
+          userIn.focus();
+        });
+      });
+
+      document.getElementById('modalAuthBadge').textContent = t('STAFF AUTHENTICATION', 'تحقق صلاحية الموظف');
+      document.getElementById('loginErrorBox').textContent = t('Invalid Username or Password. Please try again.', 'اسم المستخدم أو كلمة المرور غير صحيحة.');
+      document.getElementById('lblUsername').textContent = t('Username', 'اسم المستخدم');
+      document.getElementById('lblPassword').textContent = t('Password', 'كلمة المرور');
+      document.getElementById('submitLoginBtn').textContent = t('Sign In to Workspace', 'دخول إلى لوحة القسم');
+      document.getElementById('demoCredPrefix').textContent = t('Demo Credentials:', 'بيانات التجربة:');
+    }
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      modal.classList.add('hidden');
+    });
+
+    const portalDeptMap = { auto: 'Auto Zone', cafe: 'Cafe', gaming: 'PlayStation' };
+    document.getElementById('portalAuthForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = userIn.value.trim().toLowerCase();
+      const p = passIn.value;
+      const allUsers = getPortalUsersList();
+      const matched = allUsers.find(acc =>
+        acc.username.toLowerCase() === u &&
+        acc.password === p &&
+        (selectedPortalKey === 'admin' ? acc.role === 'admin' : (acc.role === selectedPortalKey || acc.role === 'admin'))
+      );
+
+      if (matched) {
+        const sessionObj = { ...matched };
+        if (selectedPortalKey !== 'admin' && portalDeptMap[selectedPortalKey]) {
+          sessionObj.role = selectedPortalKey;
+          sessionObj.dept = portalDeptMap[selectedPortalKey];
+        }
+        TrioApp.setSession(sessionObj);
+        if (selectedPortalKey === 'admin') {
+          window.location.href = 'admin.html';
+        } else {
+          window.location.href = 'staff-dashboard.html';
+        }
+      } else {
+        errBox.classList.remove('hidden');
+      }
+    });
+
+    renderPortal();
+    window.addEventListener('trio:langchange', renderPortal);
+  </script>
+</body>
+</html>

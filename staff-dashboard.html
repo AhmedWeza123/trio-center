@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRIO CENTER — Staff Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'warm-orange': '#F59E0B',
+            'cream': '#F8F5EF',
+            'dark-bg': '#101827',
+            'dark-card': '#1C2430',
+            'dark-elevated': '#222B3A'
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', '"Cairo"', 'sans-serif'],
+            body: ['"Inter"', '"Cairo"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col bg-[#F8F5EF] dark:bg-[#101827] text-slate-900 dark:text-white font-body antialiased">
+  <div id="trioNavbar"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <!-- Top Workspace Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+      <div>
+        <span id="staffDeptBadge" class="font-mono text-xs font-semibold text-amber-600 dark:text-warm-orange uppercase">STAFF WORKSPACE</span>
+        <h1 id="staffWelcomeTitle" class="font-display font-extrabold text-2xl sm:text-3xl mt-0.5">Active Operations</h1>
+      </div>
+    </div>
+
+    <!-- Department Daily KPIs (Clickable for Details Modals) -->
+    <div class="grid sm:grid-cols-3 gap-5">
+      <button type="button" id="kpiCardPaid" onclick="openStaffKpiModal('paid')"
+        class="text-start rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 hover:border-emerald-500 p-5 shadow-sm transition-all cursor-pointer group">
+        <div class="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
+          <span id="kpiLblRev">TODAY'S REVENUE (PAID)</span>
+          <span class="material-symbols-outlined text-emerald-500 group-hover:scale-110 transition-transform">payments</span>
+        </div>
+        <div id="deptPaidRevenue" class="font-mono font-extrabold text-2xl sm:text-3xl text-emerald-500 mt-2">0 EGP</div>
+        <div id="kpiHintPaid" class="text-[11px] font-mono text-slate-400 mt-1">Click to view paid invoices</div>
+      </button>
+
+      <button type="button" id="kpiCardUnpaid" onclick="openStaffKpiModal('unpaid')"
+        class="text-start rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 hover:border-warm-orange p-5 shadow-sm transition-all cursor-pointer group">
+        <div class="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
+          <span id="kpiLblUnpaid">OPEN TAB (UNPAID)</span>
+          <span class="material-symbols-outlined text-warm-orange group-hover:scale-110 transition-transform">pending_actions</span>
+        </div>
+        <div id="deptUnpaidTotal" class="font-mono font-extrabold text-2xl sm:text-3xl text-amber-600 dark:text-warm-orange mt-2">0 EGP</div>
+        <div id="kpiHintUnpaid" class="text-[11px] font-mono text-slate-400 mt-1">Click to view open unpaid bills</div>
+      </button>
+
+      <button type="button" id="kpiCardInProg" onclick="openStaffKpiModal('inprog')"
+        class="text-start rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 hover:border-sky-400 p-5 shadow-sm transition-all cursor-pointer group">
+        <div class="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
+          <span id="kpiLblInProg">IN-PROGRESS ORDERS</span>
+          <span class="material-symbols-outlined text-sky-400 group-hover:scale-110 transition-transform">hourglass_top</span>
+        </div>
+        <div id="deptInProgCount" class="font-mono font-extrabold text-2xl sm:text-3xl mt-2">0</div>
+        <div id="kpiHintInProg" class="text-[11px] font-mono text-slate-400 mt-1">Click to view In Progress vs On The Way</div>
+      </button>
+    </div>
+
+    <!-- Department Product Stock / Sold-Out Control (Never hides items) -->
+    <section class="rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 p-6 shadow-md space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span id="stockBadge" class="font-mono text-xs text-amber-600 dark:text-warm-orange uppercase font-semibold">STOCK AVAILABILITY</span>
+          <h2 id="stockTitle" class="font-display font-bold text-xl">Department Products & Sold Out Control</h2>
+          <p id="stockDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <div class="relative w-full sm:w-64 shrink-0">
+          <span class="material-symbols-outlined text-[18px] text-slate-400 absolute top-1/2 -translate-y-1/2 left-3">search</span>
+          <input id="staffStockSearchInput" type="text" placeholder="Search items (all floors)..."
+            class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 pl-9 pr-3.5 py-2 text-sm focus:ring-2 focus:ring-warm-orange focus:border-warm-orange">
+        </div>
+      </div>
+      <div id="deptStockGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <div class="grid lg:grid-cols-12 gap-8 items-stretch">
+      <!-- Left: Quick Order Entry -->
+      <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 p-6 shadow-md space-y-4">
+        <div>
+          <span id="quickBadge" class="font-mono text-xs text-amber-600 dark:text-warm-orange">QUICK ORDER ENTRY</span>
+          <h2 id="quickTitle" class="font-display font-bold text-xl">Add Item to Customer Bill</h2>
+        </div>
+
+        <form id="staffOrderForm" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label id="lblStName" class="block text-xs font-semibold mb-1">Customer Name *</label>
+              <input id="stCustName" type="text" required placeholder="Customer Name"
+                class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm">
+            </div>
+            <div>
+              <label id="lblStPhone" class="block text-xs font-semibold mb-1">Phone Number *</label>
+              <input id="stCustPhone" type="tel" maxlength="11" required placeholder="01012345678"
+                class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-mono">
+            </div>
+          </div>
+
+          <div>
+            <label id="lblStDept" class="block text-xs font-semibold mb-1">Department</label>
+            <select id="stDeptSelect" class="trio-select w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium">
+              <option value="Cafe">Cafe (First Floor)</option>
+              <option value="PlayStation">PlayStation (Second Floor)</option>
+              <option value="Auto Zone">Auto Zone (Ground Floor)</option>
+            </select>
+          </div>
+          <div id="stDeptPausedWarn" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-500 dark:text-red-300 text-xs font-semibold"></div>
+
+          <div>
+            <label id="lblStLoc" class="block text-xs font-semibold mb-1">Spot / Table / Room / Bay</label>
+            <select id="stLocationSelect" class="trio-select w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium"></select>
+          </div>
+
+          <div class="grid sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-8">
+              <label id="lblStSrv" class="block text-xs font-semibold mb-1">Service / Product</label>
+              <select id="stServiceSelect" class="trio-select w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium"></select>
+            </div>
+            <div class="sm:col-span-4">
+              <label id="lblStQty" class="block text-xs font-semibold mb-1">Qty</label>
+              <div class="flex items-center rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 overflow-hidden h-[42px]">
+                <button type="button" id="stQtyMinus" class="px-3 h-full hover:bg-slate-200 dark:hover:bg-slate-800 font-bold text-base">-</button>
+                <input id="stQtyInput" type="number" min="1" max="50" value="1"
+                  class="w-full text-center bg-transparent border-0 font-mono font-bold text-sm focus:ring-0 p-0">
+                <button type="button" id="stQtyPlus" class="px-3 h-full hover:bg-slate-200 dark:hover:bg-slate-800 font-bold text-base">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-[#222B3A] border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+            <div>
+              <div id="lblCostPreview" class="text-xs text-slate-500 dark:text-slate-400">Item Cost / Customer Unpaid Total</div>
+              <div id="stCostPreview" class="font-mono font-bold text-sm text-amber-600 dark:text-warm-orange mt-0.5">0 EGP</div>
+            </div>
+            <button type="button" id="quickCheckoutFromFormBtn"
+              class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all shrink-0">
+              Customer Checkout
+            </button>
+          </div>
+
+          <div id="stFormMsg" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+
+          <button id="stAddSubmitBtn" type="submit"
+            class="w-full py-3 rounded-xl bg-warm-orange hover:bg-amber-400 text-slate-950 font-bold text-sm shadow transition-all">
+            + Add Service to Order List
+          </button>
+        </form>
+      </div>
+
+      <!-- Right: Active & In-Progress Services List (Matched Height Card) -->
+      <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 p-6 shadow-md flex flex-col space-y-4">
+        <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+          <h2 id="ordersHeading" class="font-display font-bold text-xl">Active & In-Progress Services</h2>
+          <span id="activeOrdersCount" class="font-mono text-xs px-3 py-1 rounded-full bg-slate-200 dark:bg-slate-800">0 orders</span>
+        </div>
+
+        <div id="staffOrdersList" class="flex-1 min-h-0 space-y-3 max-h-[480px] overflow-y-auto trio-scroll pe-1.5"></div>
+      </div>
+    </div>
+
+    <!-- Staff KPI Floating Details Modal (In Progress vs On The Way Split / Paid / Unpaid) -->
+    <div id="staffKpiModal" class="hidden !mt-0 fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-4xl max-h-[85vh] flex flex-col rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-700 p-6 shadow-2xl space-y-4">
+        <div class="shrink-0 flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <span id="kpiModalBadge" class="font-mono text-xs text-amber-600 dark:text-warm-orange uppercase font-semibold"></span>
+            <h3 id="kpiModalTitle" class="font-display font-bold text-xl mt-0.5"></h3>
+          </div>
+          <button type="button" id="closeStaffKpiModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <div id="kpiModalBody" class="flex-1 min-h-0 overflow-y-auto trio-scroll pe-1"></div>
+
+        <div class="shrink-0 flex justify-end pt-2 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" id="closeStaffKpiFooterBtn" class="px-5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold text-xs"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Unified Cross-Department Checkout Modal -->
+    <div id="checkoutModal" class="hidden !mt-0 fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-700 p-6 sm:p-8 shadow-2xl space-y-5">
+        <div class="flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <span id="chkModalTag" class="font-mono text-xs text-emerald-500 uppercase font-semibold">UNIFIED CROSS-FLOOR INVOICE</span>
+            <h3 id="chkCustomerTitle" class="font-display font-bold text-2xl mt-0.5">Customer Checkout</h3>
+            <p id="chkCustomerPhone" class="font-mono text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+          </div>
+          <button type="button" id="closeCheckoutBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <div id="chkItemsList" class="space-y-2.5 max-h-60 overflow-y-auto trio-scroll pe-1"></div>
+        <div id="chkDeptBreakdown" class="p-3 rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-200 dark:border-slate-800 space-y-1 text-xs font-mono"></div>
+
+        <div class="p-4 rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <span id="lblChkGrand" class="font-semibold text-base">Remaining Due (All Departments)</span>
+          <span id="chkGrandTotal" class="font-mono font-extrabold text-2xl text-emerald-500">0 EGP</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" id="confirmPaymentBtn"
+            class="flex-1 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition-all">
+            Confirm Payment & Close Bill
+          </button>
+          <button type="button" id="staffPrintReceiptBtn"
+            class="px-4 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm flex items-center gap-1.5 transition-all">
+            <span class="material-symbols-outlined text-[18px]">print</span>
+            <span>Print</span>
+          </button>
+          <button type="button" id="cancelCheckoutBtn"
+            class="px-5 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold text-sm">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script>
+    const session = TrioApp.getSession();
+    if (!session) {
+      window.location.href = 'staff-portal.html';
+    }
+    TrioApp.renderNavbar('staff');
+
+    const stDept = document.getElementById('stDeptSelect');
+    const stLoc = document.getElementById('stLocationSelect');
+    const stSrv = document.getElementById('stServiceSelect');
+    const stQtyIn = document.getElementById('stQtyInput');
+    const stPhone = document.getElementById('stCustPhone');
+    const stName = document.getElementById('stCustName');
+
+    if (['Cafe', 'PlayStation', 'Auto Zone'].includes(session.dept)) {
+      stDept.value = session.dept;
+    }
+
+    function applyTranslations() {
+      const t = TrioApp.t;
+      const lang = TrioApp.getLang();
+      const sLabel = lang === 'ar' ? (session.labelAr || session.label) : session.label;
+      document.getElementById('staffDeptBadge').textContent = `${TrioApp.deptLabel(session.dept)} • ${session.username.toUpperCase()}`;
+      document.getElementById('staffWelcomeTitle').textContent = `${sLabel} — ${t('Dashboard', 'لوحة التحكم')}`;
+      document.getElementById('kpiLblRev').textContent = t("TODAY'S REVENUE (PAID)", 'إيرادات اليوم (المدفوع)');
+      document.getElementById('kpiLblUnpaid').textContent = t('OPEN TAB (UNPAID)', 'حسابات مفتوحة (غير مدفوعة)');
+      document.getElementById('kpiLblInProg').textContent = t('IN-PROGRESS ORDERS', 'الطلبات قيد التنفيذ');
+      document.getElementById('kpiHintPaid').textContent = t('Click to view paid invoices', 'اضغط لعرض الفواتير المدفوعة');
+      document.getElementById('kpiHintUnpaid').textContent = t('Click to view open unpaid bills', 'اضغط لعرض الفواتير غير المدفوعة');
+      document.getElementById('kpiHintInProg').textContent = t('Click to view In Progress vs On The Way', 'اضغط لعرض قيد التنفيذ مقابل في الطريق');
+      document.getElementById('stockBadge').textContent = t('STOCK AVAILABILITY', 'إدارة توفر الأصناف');
+      document.getElementById('stockTitle').textContent = t('Department Products & Sold Out Control', 'أصناف القسم والتحكم في حالة التوفر (Sold Out)');
+      document.getElementById('stockDesc').textContent = t('Marking an item as Sold Out keeps it visible to customers with a clear "Sold Out" badge so they cannot order it.', 'عند تحديد صنف كـ "غير متوفر"، يظل ظاهراً للعميل بوضوح مع علامة Sold Out دون أن يختفي.');
+      document.getElementById('staffStockSearchInput').placeholder = t('Search items (all floors)...', 'ابحث عن أي صنف بكل الأقسام...');
+      document.getElementById('quickBadge').textContent = t('QUICK ORDER ENTRY', 'إضافة طلب سريع');
+      document.getElementById('quickTitle').textContent = t('Add Item to Customer Bill', 'إضافة صنف لفاتورة عميل');
+      document.getElementById('lblStName').textContent = t('Customer Name *', 'اسم العميل *');
+      document.getElementById('lblStPhone').textContent = t('Phone Number *', 'رقم الهاتف *');
+      document.getElementById('lblStDept').textContent = t('Department', 'القسم');
+      document.getElementById('lblStLoc').textContent = t('Spot / Table / Room / Bay', 'المكان / الطاولة / الغرفة');
+      document.getElementById('lblStSrv').textContent = t('Service / Product', 'الخدمة / الصنف');
+      document.getElementById('lblStQty').textContent = t('Qty', 'الكمية');
+      document.getElementById('lblCostPreview').textContent = t('Item Cost / Customer Unpaid Total', 'سعر الطلب / إجمالي غير المدفوع');
+      document.getElementById('quickCheckoutFromFormBtn').textContent = t('Customer Checkout', 'تصفية حساب العميل');
+      document.getElementById('stAddSubmitBtn').textContent = t('+ Add Service to Order List', '+ إضافة الصنف للطلبات');
+      document.getElementById('ordersHeading').textContent = t('Active & In-Progress Services', 'الطلبات الجارية وقيد التنفيذ');
+      document.getElementById('chkModalTag').textContent = t('UNIFIED CROSS-FLOOR INVOICE', 'فاتورة شاملة لجميع الأقسام');
+      document.getElementById('lblChkGrand').textContent = t('Remaining Due (All Departments)', 'المتبقي للدفع (كل الأقسام)');
+      document.getElementById('confirmPaymentBtn').textContent = t('Confirm Payment & Close Bill', 'تأكيد السداد وإغلاق الفاتورة');
+      document.getElementById('cancelCheckoutBtn').textContent = t('Close', 'إغلاق');
+      document.getElementById('closeStaffKpiFooterBtn').textContent = t('Close', 'إغلاق');
+    }
+
+    function updateStaffDropdowns() {
+      const t = TrioApp.t;
+      const lang = TrioApp.getLang();
+      const dept = stDept.value;
+      const locations = TrioApp.load(TrioApp.KEYS.LOCATIONS, TrioApp.DEFAULT_LOCATIONS);
+      const services = TrioApp.load(TrioApp.KEYS.SERVICES, TrioApp.DEFAULT_SERVICES);
+      const deptStatus = TrioApp.load(TrioApp.KEYS.DEPT_STATUS, TrioApp.DEFAULT_DEPT_STATUS);
+
+      const isDeptPaused = deptStatus[dept] === false;
+      const isBlockedByPause = isDeptPaused && session.role !== 'admin' && session.dept !== dept;
+      const warnEl = document.getElementById('stDeptPausedWarn');
+      const submitBtn = document.getElementById('stAddSubmitBtn');
+
+      if (isBlockedByPause) {
+        warnEl.textContent = t(
+          `${dept} is closed by Admin. Only ${dept} staff can place orders for available items.`,
+          `قسم ${TrioApp.deptLabel(dept)} مغلق من الإدارة. موظف هذا القسم فقط يمكنه تسجيل طلبات للأصناف المتاحة.`
+        );
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+
+      const isCrossCafeDelivery = dept === 'Cafe' && ['PlayStation', 'Auto Zone'].includes(session.dept);
+      const deliverySpots = isCrossCafeDelivery
+        ? [
+            `${t('Delivery to', 'توصيل إلى')} ${TrioApp.deptLabel(session.dept)} (${t('General', 'عام')})`,
+            ...(locations[session.dept] || []).map(l => `${t('Delivery to', 'توصيل إلى')} ${TrioApp.deptLabel(session.dept)} — ${l}`)
+          ]
+        : [];
+      const deptSpots = locations[dept] || [];
+      stLoc.innerHTML = [
+        ...deliverySpots.map(l => `<option value="${l}" data-delivery-dept="${session.dept}">🚚 ${l}</option>`),
+        ...deptSpots.map(l => `<option value="${l}">${l}</option>`)
+      ].join('');
+      const availableSrvs = services.filter(s => s.dept === dept && !s.soldOut && s.active !== false);
+      stSrv.innerHTML = availableSrvs.length
+        ? availableSrvs.map(s => `<option value="${s.id}" data-price="${s.price}">${lang === 'ar' ? (s.nameAr || s.name) : s.name} — ${s.price} EGP</option>`).join('')
+        : `<option value="">${t('All items in this section are Sold Out', 'جميع الأصناف غير متوفرة حالياً')}</option>`;
+
+      const canOrder = !isBlockedByPause && availableSrvs.length > 0;
+      submitBtn.disabled = !canOrder;
+      submitBtn.className = canOrder
+        ? 'w-full py-3 rounded-xl bg-warm-orange hover:bg-amber-400 text-slate-950 font-bold text-sm shadow transition-all'
+        : 'w-full py-3 rounded-xl bg-slate-300 dark:bg-slate-800 text-slate-500 font-bold text-sm cursor-not-allowed transition-all';
+
+      if (TrioApp.refreshSelects) TrioApp.refreshSelects();
+      updateCostPreview();
+    }
+
+    function getQty() {
+      const v = parseInt(stQtyIn.value, 10);
+      return Number.isFinite(v) && v >= 1 ? v : 1;
+    }
+
+    function updateCostPreview() {
+      const opt = stSrv.options[stSrv.selectedIndex];
+      const unitPrice = opt && opt.dataset ? Number(opt.dataset.price || 0) : 0;
+      const qty = getQty();
+      const itemTotal = unitPrice * qty;
+      const phone = stPhone.value.trim();
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      const existingUnpaid = phone
+        ? orders.filter(o => o.phone === phone && o.status !== 'Canceled' && !o.paid).reduce((s, o) => s + Number(o.price || 0), 0)
+        : 0;
+      document.getElementById('stCostPreview').textContent = `${itemTotal} EGP (${qty}×${unitPrice}) • Tab: ${existingUnpaid + itemTotal} EGP`;
+    }
+
+    document.getElementById('stQtyMinus').addEventListener('click', () => {
+      stQtyIn.value = Math.max(1, getQty() - 1);
+      updateCostPreview();
+    });
+    document.getElementById('stQtyPlus').addEventListener('click', () => {
+      stQtyIn.value = Math.min(50, getQty() + 1);
+      updateCostPreview();
+    });
+    stQtyIn.addEventListener('input', updateCostPreview);
+
+    function renderStockControl() {
+      const t = TrioApp.t;
+      const lang = TrioApp.getLang();
+      const services = TrioApp.load(TrioApp.KEYS.SERVICES, TrioApp.DEFAULT_SERVICES);
+      const deptStatus = TrioApp.load(TrioApp.KEYS.DEPT_STATUS, TrioApp.DEFAULT_DEPT_STATUS);
+      const searchQ = (document.getElementById('staffStockSearchInput')?.value || '').trim().toLowerCase();
+      const targetDept = session.role === 'admin' ? null : session.dept;
+      const deptServices = searchQ
+        ? services.filter(s => (s.name && s.name.toLowerCase().includes(searchQ)) || (s.nameAr && s.nameAr.toLowerCase().includes(searchQ)))
+        : (targetDept ? services.filter(s => s.dept === targetDept) : services);
+
+      document.getElementById('deptStockGrid').innerHTML = deptServices.length ? deptServices.map(s => {
+        const sName = lang === 'ar' ? (s.nameAr || s.name) : s.name;
+        const isSoldOut = s.soldOut === true;
+        const isDeptClosed = deptStatus[s.dept] === false;
+        const isOwnDept = session.role === 'admin' || s.dept === session.dept;
+        const dimmed = isSoldOut || isDeptClosed;
+        return `
+          <div class="rounded-xl bg-slate-100 dark:bg-[#222B3A] border ${dimmed ? 'border-red-500/50' : 'border-slate-200 dark:border-slate-700'} overflow-hidden flex flex-col justify-between">
+            <div class="relative aspect-[4/3] bg-slate-900 ${dimmed ? 'opacity-60 grayscale' : ''}">
+              <img src="${s.image}" alt="${sName}" class="w-full h-full object-cover">
+              <span class="absolute top-2 ${lang === 'ar' ? 'right-2' : 'left-2'} px-2 py-0.5 rounded bg-black/65 text-white font-mono text-[10px]">${TrioApp.deptLabel(s.dept)}</span>
+              <span class="absolute bottom-2 ${lang === 'ar' ? 'left-2' : 'right-2'} px-2 py-0.5 rounded bg-black/70 text-warm-orange font-mono text-xs font-bold">${s.price} EGP</span>
+              ${isDeptClosed
+                ? `<div class="absolute inset-0 bg-black/45 flex items-center justify-center"><span class="sold-out-stamp sold-out-stamp-sm">${t('CLOSED', 'مغلق مؤقتاً')}</span></div>`
+                : (isSoldOut ? `<div class="absolute inset-0 bg-black/45 flex items-center justify-center"><span class="sold-out-stamp sold-out-stamp-sm">${t('SOLD OUT', 'نفذت الكمية')}</span></div>` : '')}
+            </div>
+            <div class="p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold text-xs truncate">${sName}</div>
+                <div class="text-[10px] font-mono ${isDeptClosed || isSoldOut ? 'text-red-500 font-bold' : 'text-emerald-500'}">
+                  ${isDeptClosed ? t('DEPT CLOSED', 'القسم مغلق') : (isSoldOut ? t('SOLD OUT', 'غير متوفر') : t('AVAILABLE', 'متاح'))}
+                </div>
+              </div>
+              ${isOwnDept ? `
+                <button type="button" onclick="toggleSoldOut('${s.id}')"
+                  class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0 transition-all ${
+                    isSoldOut
+                      ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                      : 'bg-red-500/15 hover:bg-red-600 text-red-500 hover:text-white border border-red-500/30'
+                  }">
+                  ${isSoldOut ? t('Restock', 'إتاحة') : t('Mark Sold Out', 'خلص / نفذ')}
+                </button>
+              ` : `<span class="px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 text-[10px] font-mono text-slate-500 shrink-0">${TrioApp.deptLabel(s.dept)}</span>`}
+            </div>
+          </div>
+        `;
+      }).join('') : `<div class="col-span-full p-6 text-center text-sm text-slate-500">${t('No matching items found.', 'لا توجد أصناف مطابقة للبحث.')}</div>`;
+    }
+
+    window.toggleSoldOut = function (srvId) {
+      const services = TrioApp.load(TrioApp.KEYS.SERVICES, TrioApp.DEFAULT_SERVICES);
+      const target = services.find(s => s.id === srvId);
+      if (target) {
+        target.soldOut = !target.soldOut;
+        TrioApp.save(TrioApp.KEYS.SERVICES, services);
+        renderStockControl();
+        updateStaffDropdowns();
+      }
+    };
+
+    stDept.addEventListener('change', updateStaffDropdowns);
+    document.getElementById('staffStockSearchInput').addEventListener('input', renderStockControl);
+    stSrv.addEventListener('change', updateCostPreview);
+    stPhone.addEventListener('input', updateCostPreview);
+
+    // Staff KPI Floating Modal Logic (In-Progress Split / Paid / Unpaid)
+    let activeKpiModalMode = null;
+
+    window.openStaffKpiModal = function (mode) {
+      activeKpiModalMode = mode;
+      renderStaffKpiModalContent();
+      document.getElementById('staffKpiModal').classList.remove('hidden');
+    };
+
+    function renderStaffKpiModalContent() {
+      if (!activeKpiModalMode) return;
+      const t = TrioApp.t;
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      const deptOrders = session.role === 'admin' ? orders : orders.filter(o => o.dept === session.dept);
+      const badge = document.getElementById('kpiModalBadge');
+      const title = document.getElementById('kpiModalTitle');
+      const body = document.getElementById('kpiModalBody');
+
+      if (activeKpiModalMode === 'inprog') {
+        const inProgList = deptOrders.filter(o => o.status === 'In Progress');
+        const onWayList = deptOrders.filter(o => o.status === 'On The Way');
+        badge.textContent = t('LIVE KITCHEN & FLOOR QUEUE', 'متابعة التحضير والتسليم المباشرة');
+        title.textContent = t('In-Progress vs. On The Way Orders', 'الطلبات قيد التنفيذ مقابل الطلبات في الطريق');
+
+        const renderMiniCard = (o, nextStatus, nextLabel, nextCls) => `
+          <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-[#222B3A] border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] text-slate-500">${o.id}</span>
+              <span class="font-mono text-xs font-bold text-amber-600 dark:text-warm-orange">${o.price} EGP</span>
+            </div>
+            <div class="font-bold text-sm">${o.serviceName} ×${o.qty || 1}</div>
+            <div class="text-xs text-slate-600 dark:text-slate-300">${o.customerName} (${o.phone}) • ${o.location} • <span class="text-sky-400">${TrioApp.orderedByLabel(o)}</span></div>
+            <div class="pt-1 flex justify-end">
+              <button type="button" onclick="setOrderStatus('${o.id}', '${nextStatus}'); renderStaffKpiModalContent();"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${nextCls}">
+                ${nextLabel}
+              </button>
+            </div>
+          </div>
+        `;
+
+        body.innerHTML = `
+          <div class="grid md:grid-cols-2 gap-5 md:divide-x rtl:md:divide-x-reverse divide-slate-200 dark:divide-slate-800">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+                <span class="font-display font-bold text-base text-amber-500">${t('In Progress (Preparing)', 'قيد التنفيذ / التجهيز')}</span>
+                <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-bold">${inProgList.length}</span>
+              </div>
+              ${inProgList.length
+                ? inProgList.map(o => renderMiniCard(o, 'On The Way', t('Move to On The Way →', 'تحويل إلى في الطريق ←'), 'bg-sky-500 hover:bg-sky-400 text-white')).join('')
+                : `<div class="p-6 text-center text-xs text-slate-500">${t('No orders currently preparing.', 'لا توجد طلبات قيد التجهيز حالياً.')}</div>`}
+            </div>
+            <div class="space-y-3 md:ps-5">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+                <span class="font-display font-bold text-base text-sky-400">${t('On The Way (Out for Delivery)', 'في الطريق للعميل')}</span>
+                <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-400 font-bold">${onWayList.length}</span>
+              </div>
+              ${onWayList.length
+                ? onWayList.map(o => renderMiniCard(o, 'Completed', t('Mark Completed ✓', 'تأكيد التسليم ✓'), 'bg-emerald-600 hover:bg-emerald-500 text-white')).join('')
+                : `<div class="p-6 text-center text-xs text-slate-500">${t('No orders currently on the way.', 'لا توجد طلبات في الطريق حالياً.')}</div>`}
+            </div>
+          </div>
+        `;
+      } else if (activeKpiModalMode === 'paid') {
+        const paidList = deptOrders.filter(o => o.paid && o.status !== 'Canceled');
+        badge.textContent = t('COLLECTED INVOICES', 'الفواتير المحصلة');
+        title.textContent = t("Today's Paid Orders & Revenue", 'سجل الفواتير المدفوعة اليوم');
+        body.innerHTML = paidList.length ? `
+          <div class="space-y-2.5">
+            ${paidList.map(o => `
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-[#222B3A] border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-xs text-slate-500">${o.id}</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-500 font-bold">${t('PAID', 'مدفوع')} (${o.paymentMethod || 'Cash'})</span>
+                  </div>
+                  <div class="font-bold text-sm mt-0.5">${o.serviceName} ×${o.qty || 1}</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">${o.customerName} (${o.phone}) • ${o.location} • <span class="text-sky-400">${TrioApp.orderedByLabel(o)}</span>${o.collectedBy ? ` • ${t('Collected at:', 'التحصيل في:')} ${TrioApp.deptLabel(o.collectedBy)}` : ''}</div>
+                </div>
+                <div class="font-mono font-extrabold text-base text-emerald-500">${o.price} EGP</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : `<div class="p-8 text-center text-sm text-slate-500">${t('No paid orders recorded yet.', 'لا توجد فواتير مدفوعة حتى الآن.')}</div>`;
+      } else if (activeKpiModalMode === 'unpaid') {
+        const unpaidList = deptOrders.filter(o => !o.paid && o.status !== 'Canceled');
+        badge.textContent = t('OPEN CUSTOMER TABS', 'الفواتير المفتوحة');
+        title.textContent = t('Unpaid Open Bills', 'الفواتير المفتوحة غير المدفوعة');
+        body.innerHTML = unpaidList.length ? `
+          <div class="space-y-2.5">
+            ${unpaidList.map(o => `
+              <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-[#222B3A] border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-xs text-slate-500">${o.id}</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-amber-500/15 text-amber-500 font-bold">${o.status}</span>
+                  </div>
+                  <div class="font-bold text-sm mt-0.5">${o.serviceName} ×${o.qty || 1}</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">${o.customerName} (${o.phone}) • ${o.location} • <span class="text-sky-400">${TrioApp.orderedByLabel(o)}</span></div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="font-mono font-extrabold text-base text-amber-500">${o.price} EGP</span>
+                  <button type="button" onclick="document.getElementById('staffKpiModal').classList.add('hidden'); openUnifiedCheckout('${o.phone}');"
+                    class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
+                    ${t('Checkout', 'تصفية')}
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : `<div class="p-8 text-center text-sm text-slate-500">${t('All bills are paid!', 'جميع الفواتير مدفوعة بالكامل!')}</div>`;
+      }
+    }
+
+    document.getElementById('closeStaffKpiModalBtn').addEventListener('click', () => document.getElementById('staffKpiModal').classList.add('hidden'));
+    document.getElementById('closeStaffKpiFooterBtn').addEventListener('click', () => document.getElementById('staffKpiModal').classList.add('hidden'));
+
+    // Checkout Modal Logic
+    let checkoutPhoneTarget = null;
+
+    function openUnifiedCheckout(phone) {
+      const t = TrioApp.t;
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      const custOrders = orders.filter(o => o.phone === phone && o.status !== 'Canceled' && !(o.status === 'Completed' && o.paid));
+      if (custOrders.length === 0) return;
+
+      checkoutPhoneTarget = phone;
+      const custName = custOrders[0].customerName;
+      document.getElementById('chkCustomerTitle').textContent = `${t('Bill:', 'فاتورة:')} ${custName}`;
+      document.getElementById('chkCustomerPhone').textContent = `${t('Phone:', 'الهاتف:')} ${phone} • ${t('Includes Cafe, Gaming & Auto Zone', 'تشمل الكافيه والألعاب والصيانة')}`;
+
+      let unpaidTotal = 0;
+      const deptSplit = { 'Cafe': 0, 'Auto Zone': 0, 'PlayStation': 0 };
+      const listEl = document.getElementById('chkItemsList');
+      listEl.innerHTML = custOrders.map(o => {
+        deptSplit[o.dept] = (deptSplit[o.dept] || 0) + Number(o.price || 0);
+        if (!o.paid) unpaidTotal += Number(o.price || 0);
+        return `
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-[#222B3A] border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+            <div>
+              <div class="font-semibold text-sm">${o.serviceName} ×${o.qty || 1}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">${TrioApp.deptLabel(o.dept)} • ${o.location} • <span class="text-sky-400">${TrioApp.orderedByLabel(o)}</span></div>
+            </div>
+            <div class="text-right">
+              <div class="font-mono font-bold text-sm">${o.price} EGP</div>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded ${o.paid ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'}">
+                ${o.paid ? t('ALREADY PAID', 'مدفوع') : t('DUE NOW', 'مستحق')}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('chkDeptBreakdown').innerHTML =
+        `<div class="text-amber-600 dark:text-warm-orange font-bold mb-1">${t('Department Settlement:', 'تصفية الأقسام:')}</div>` +
+        Object.entries(deptSplit).filter(([, v]) => v > 0).map(([d, v]) =>
+          `<div class="flex justify-between"><span>${TrioApp.deptLabel(d)}</span><span>${v} EGP</span></div>`
+        ).join('');
+
+      document.getElementById('chkGrandTotal').textContent = `${unpaidTotal} EGP`;
+      document.getElementById('checkoutModal').classList.remove('hidden');
+    }
+
+    document.getElementById('closeCheckoutBtn').addEventListener('click', () => document.getElementById('checkoutModal').classList.add('hidden'));
+    document.getElementById('cancelCheckoutBtn').addEventListener('click', () => document.getElementById('checkoutModal').classList.add('hidden'));
+    document.getElementById('staffPrintReceiptBtn').addEventListener('click', () => {
+      if (checkoutPhoneTarget && TrioApp.printReceipt) TrioApp.printReceipt(checkoutPhoneTarget);
+    });
+
+    document.getElementById('confirmPaymentBtn').addEventListener('click', () => {
+      if (!checkoutPhoneTarget) return;
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      orders.forEach(o => {
+        if (o.phone === checkoutPhoneTarget && o.status !== 'Canceled' && !(o.status === 'Completed' && o.paid)) {
+          if (!o.paid) {
+            o.paid = true;
+            o.paymentMethod = o.paymentMethod || 'Cash';
+            o.collectedBy = session.dept && ['Cafe', 'Auto Zone', 'PlayStation'].includes(session.dept) ? session.dept : o.dept;
+          }
+          o.status = 'Completed';
+        }
+      });
+      TrioApp.save(TrioApp.KEYS.ORDERS, orders);
+      document.getElementById('checkoutModal').classList.add('hidden');
+      updateCostPreview();
+      renderOrders();
+    });
+
+    document.getElementById('quickCheckoutFromFormBtn').addEventListener('click', () => {
+      const phone = stPhone.value.trim();
+      if (phone) openUnifiedCheckout(phone);
+    });
+
+    function renderOrders() {
+      const t = TrioApp.t;
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      const showAll = session.role === 'admin';
+      const deptOrders = showAll ? orders : orders.filter(o => o.dept === session.dept);
+      // Hide Canceled AND hide Completed+Paid from active staff queue
+      const activeQueue = deptOrders.filter(o => o.status !== 'Canceled' && !(o.status === 'Completed' && o.paid));
+
+      // Update Department KPIs
+      const paidRev = deptOrders.filter(o => o.paid && o.status !== 'Canceled').reduce((s, o) => s + Number(o.price || 0), 0);
+      const unpaidTab = deptOrders.filter(o => !o.paid && o.status !== 'Canceled').reduce((s, o) => s + Number(o.price || 0), 0);
+      const inProgCnt = deptOrders.filter(o => o.status === 'In Progress' || o.status === 'On The Way').length;
+      document.getElementById('deptPaidRevenue').textContent = `${paidRev} EGP`;
+      document.getElementById('deptUnpaidTotal').textContent = `${unpaidTab} EGP`;
+      document.getElementById('deptInProgCount').textContent = String(inProgCnt);
+
+      document.getElementById('activeOrdersCount').textContent = `${activeQueue.length} ${t('orders', 'طلب')}`;
+      const listHost = document.getElementById('staffOrdersList');
+
+      if (activeQueue.length === 0) {
+        listHost.innerHTML = `<div class="rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 p-8 text-center text-slate-500">${t('No active orders in this view.', 'لا توجد طلبات نشطة في هذا القسم حالياً.')}</div>`;
+        return;
+      }
+
+      listHost.innerHTML = activeQueue.map(o => {
+        const customerAllOrders = orders.filter(x => x.phone === o.phone && x.status !== 'Canceled' && !(x.status === 'Completed' && x.paid));
+        const customerTotalBill = customerAllOrders.reduce((s, x) => s + Number(x.price || 0), 0);
+
+        const statusBadge = {
+          'In Progress': 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
+          'On The Way':  'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30',
+          'Completed':   'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+        }[o.status] || 'bg-slate-500/15 text-slate-400';
+
+        return `
+          <div class="rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-mono text-xs text-slate-500">${o.id}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold border ${statusBadge}">${o.status}</span>
+                  <span class="px-2 py-0.5 rounded text-[11px] font-mono ${o.paid ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
+                    ${o.paid ? t('PAID', 'مدفوع') : t('UNPAID', 'غير مدفوع')}
+                  </span>
+                  ${o.deliveryDept ? `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30">🚚 ${t('Delivery to', 'توصيل لقسم')} ${TrioApp.deptLabel(o.deliveryDept)}</span>` : ''}
+                </div>
+                <h3 class="font-display font-bold text-lg mt-1">${o.serviceName} ×${o.qty || 1} <span class="font-mono text-sm text-amber-600 dark:text-warm-orange">(${o.price} EGP)</span></h3>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                  ${t('Customer:', 'العميل:')} <strong>${o.customerName}</strong> (<span class="font-mono">${o.phone}</span>) • <strong>${TrioApp.deptLabel(o.dept)}</strong> — ${o.location} • <span class="text-sky-400 font-semibold">${TrioApp.orderedByLabel(o)}</span>
+                </p>
+              </div>
+
+              <div class="text-right">
+                <div class="text-[11px] text-slate-500">${t('Unified Tab', 'الفاتورة المجمعة')} (${customerAllOrders.length})</div>
+                <div class="font-mono font-bold text-base">${customerTotalBill} EGP</div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="setOrderStatus('${o.id}', 'In Progress')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500 hover:text-slate-950 text-amber-600 dark:text-amber-400 transition-colors">
+                  ${t('In Progress', 'قيد التنفيذ')}
+                </button>
+                <button type="button" onclick="setOrderStatus('${o.id}', 'On The Way')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500 hover:text-white text-sky-600 dark:text-sky-400 transition-colors">
+                  ${t('On The Way', 'في الطريق')}
+                </button>
+                <button type="button" onclick="setOrderStatus('${o.id}', 'Completed')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500 hover:text-white text-emerald-600 dark:text-emerald-400 transition-colors">
+                  ${t('Completed', 'مكتمل')}
+                </button>
+                <button type="button" onclick="setOrderStatus('${o.id}', 'Canceled')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-500/15 hover:bg-red-500 hover:text-white text-red-600 dark:text-red-400 transition-colors">
+                  ${t('Cancel', 'إلغاء')}
+                </button>
+              </div>
+
+              <button type="button" onclick="openUnifiedCheckout('${o.phone}')"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition-colors">
+                <span class="material-symbols-outlined text-[16px]">receipt_long</span>
+                <span>${t('Customer Checkout', 'تصفية الفاتورة')}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.setOrderStatus = function (orderId, newStatus) {
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      const target = orders.find(o => o.id === orderId);
+      if (target) {
+        target.status = newStatus;
+        TrioApp.save(TrioApp.KEYS.ORDERS, orders);
+        renderOrders();
+      }
+    };
+    window.openUnifiedCheckout = openUnifiedCheckout;
+
+    document.getElementById('staffOrderForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = TrioApp.t;
+      const name = stName.value.trim();
+      const phone = stPhone.value.trim();
+      const qty = getQty();
+      const msgEl = document.getElementById('stFormMsg');
+
+      if (!name || !TrioApp.isValidPhone(phone)) {
+        msgEl.className = 'p-3 rounded-xl text-xs font-medium bg-red-500/15 text-red-500 border border-red-500/30';
+        msgEl.textContent = t('Enter valid Customer Name and 11-digit Egyptian Phone (010/011/012/015).', 'أدخل اسم العميل ورقم هاتف مصري صحيح (11 رقم).');
+        msgEl.classList.remove('hidden');
+        return;
+      }
+
+      const deptStatus = TrioApp.load(TrioApp.KEYS.DEPT_STATUS, TrioApp.DEFAULT_DEPT_STATUS);
+      if (deptStatus[stDept.value] === false && session.role !== 'admin' && session.dept !== stDept.value) {
+        msgEl.className = 'p-3 rounded-xl text-xs font-medium bg-red-500/15 text-red-500 border border-red-500/30';
+        msgEl.textContent = t('This department is paused by Admin. Only its own staff can place orders.', 'هذا القسم مغلق من الإدارة. موظف القسم نفسه فقط يمكنه تسجيل طلبات.');
+        msgEl.classList.remove('hidden');
+        return;
+      }
+      const services = TrioApp.load(TrioApp.KEYS.SERVICES, TrioApp.DEFAULT_SERVICES);
+      const srv = services.find(s => s.id === stSrv.value);
+      if (!srv || srv.soldOut || srv.active === false) return;
+
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      const now = new Date();
+      orders.unshift({
+        id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+        customerName: name,
+        phone: phone,
+        dept: stDept.value,
+        location: stLoc.value,
+        deliveryDept: (stLoc.options[stLoc.selectedIndex] && stLoc.options[stLoc.selectedIndex].dataset && stLoc.options[stLoc.selectedIndex].dataset.deliveryDept) ? stLoc.options[stLoc.selectedIndex].dataset.deliveryDept : null,
+        serviceId: srv.id,
+        serviceName: srv.name,
+        qty: qty,
+        unitPrice: Number(srv.price),
+        price: Number(srv.price) * qty,
+        status: 'In Progress',
+        paid: false,
+        paymentMethod: null,
+        orderedByType: 'staff',
+        orderedBy: session.label,
+        orderedByAr: session.labelAr || session.label,
+        createdAt: now.toISOString().slice(0, 10) + ' ' + now.toTimeString().slice(0, 5)
+      });
+
+      TrioApp.save(TrioApp.KEYS.ORDERS, orders);
+      msgEl.className = 'p-3 rounded-xl text-xs font-medium bg-emerald-500/15 text-emerald-500 border border-emerald-500/30';
+      msgEl.textContent = t(`Added "${srv.name}" ×${qty} to ${name}'s bill!`, `تم إضافة "${srv.nameAr || srv.name}" ×${qty} لفاتورة ${name}!`);
+      msgEl.classList.remove('hidden');
+      stQtyIn.value = 1;
+      updateCostPreview();
+      renderOrders();
+    });
+
+    function initPage() {
+      applyTranslations();
+      updateStaffDropdowns();
+      renderStockControl();
+      renderOrders();
+    }
+
+    initPage();
+    window.addEventListener('trio:langchange', initPage);
+    window.addEventListener('storage', (e) => {
+      if (e.key && e.key.startsWith('trio_')) {
+        initPage();
+      }
+    });
+  </script>
+</body>
+</html>

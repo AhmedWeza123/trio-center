@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRIO CENTER — Customer Booking</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'warm-orange': '#F59E0B',
+            'cream': '#F8F5EF',
+            'dark-bg': '#101827',
+            'dark-card': '#1C2430',
+            'dark-elevated': '#222B3A'
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', '"Cairo"', 'sans-serif'],
+            body: ['"Inter"', '"Cairo"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col bg-[#F8F5EF] dark:bg-[#101827] text-slate-900 dark:text-white font-body antialiased">
+  <div id="trioNavbar"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Page Header -->
+    <div id="bookingHeader"></div>
+
+    <!-- Top Customer Details & Location Card -->
+    <section class="rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-md">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+        <div>
+          <label id="lblCustName" for="custName" class="block text-xs font-semibold mb-1.5">Customer Name *</label>
+          <input id="custName" type="text" required placeholder="e.g. Ahmed Mohamed"
+            class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-warm-orange focus:border-warm-orange">
+        </div>
+        <div>
+          <label id="lblCustPhone" for="custPhone" class="block text-xs font-semibold mb-1.5">Egyptian Phone *</label>
+          <input id="custPhone" type="tel" maxlength="11" required placeholder="01012345678"
+            class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-mono focus:ring-2 focus:ring-warm-orange focus:border-warm-orange">
+        </div>
+        <div>
+          <label id="lblCustDept" for="locDeptSelect" class="block text-xs font-semibold mb-1.5">Your Floor / Section</label>
+          <select id="locDeptSelect" class="trio-select w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm font-medium">
+            <option value="Cafe">Cafe — First Floor</option>
+            <option value="PlayStation">PlayStation — Second Floor</option>
+            <option value="Auto Zone">Auto Zone — Ground Floor</option>
+          </select>
+        </div>
+        <div>
+          <label id="lblCustSpot" for="locationSelect" class="block text-xs font-semibold mb-1.5">Table / Room / Bay *</label>
+          <select id="locationSelect" class="trio-select w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm font-medium"></select>
+        </div>
+      </div>
+      <p id="phoneHint" class="hidden text-xs text-red-500 font-medium mt-2"></p>
+    </section>
+
+    <!-- Main 2-Column Layout: Left Services Catalog (with Tabs & Images) | Right Live Unified Invoice -->
+    <div class="grid lg:grid-cols-12 gap-7 items-start">
+      <!-- Left: Category Tabs & Services Grid -->
+      <div class="lg:col-span-7 xl:col-span-8 space-y-5">
+        <div class="space-y-3">
+          <div id="categoryTabs" class="flex flex-wrap items-center gap-2"></div>
+          <div class="relative w-full sm:max-w-md">
+            <span class="material-symbols-outlined text-[18px] text-slate-400 absolute top-1/2 -translate-y-1/2 left-3">search</span>
+            <input id="bookingSearchInput" type="text" placeholder="Search menu & services..."
+              class="w-full rounded-xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-700 pl-9 pr-3.5 py-2.5 text-sm focus:ring-2 focus:ring-warm-orange focus:border-warm-orange">
+          </div>
+        </div>
+        <div id="deptPauseBanner" class="hidden p-3.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-600 dark:text-red-300 text-sm font-medium"></div>
+        <div id="servicesGrid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- Right: Sticky Live Unified Invoice with Fixed Header/Footer & Smooth Scrollable Body -->
+      <aside class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] flex flex-col rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xl">
+        <div id="invoiceHeader" class="shrink-0 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <span class="font-mono text-[11px] text-amber-600 dark:text-warm-orange uppercase">LIVE UNIFIED INVOICE</span>
+            <h2 class="font-display font-bold text-lg">Order &amp; Tab Summary</h2>
+          </div>
+          <span class="material-symbols-outlined text-warm-orange text-2xl">receipt_long</span>
+        </div>
+
+        <!-- Scrollable Invoice Middle Section -->
+        <div class="flex-1 min-h-0 overflow-y-auto trio-scroll pe-1 py-4 space-y-4">
+          <!-- Pending Cart Items (Quantity adjustable) -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div id="cartSectionTitle" class="text-xs font-mono uppercase text-amber-600 dark:text-warm-orange font-semibold">Current Cart (Adjust Quantities)</div>
+              <span id="cartItemCount" class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-warm-orange font-mono text-[11px] font-bold">0</span>
+            </div>
+            <div id="cartItemsList" class="space-y-2">
+              <p class="text-xs text-slate-500 dark:text-slate-400 py-3 text-center">No items in cart yet. Click "Add to Invoice" on any service.</p>
+            </div>
+          </div>
+
+          <!-- Optional Payment Choice, Notes & Confirm Order -->
+          <div id="orderActionBox" class="p-3.5 rounded-xl bg-slate-100 dark:bg-[#222B3A] border border-slate-200 dark:border-slate-700 space-y-3">
+            
+            <!-- Order Notes / Message Field -->
+            <div class="space-y-1.5">
+              <label for="orderNotes" class="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <span class="flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[15px] text-amber-600 dark:text-warm-orange">edit_note</span>
+                  <span id="orderNotesLabel">Order Notes / Message</span>
+                </span>
+                <span id="orderNotesOptional" class="text-[10px] font-normal text-slate-400">(Optional)</span>
+              </label>
+              <textarea 
+                id="orderNotes" 
+                rows="2" 
+                placeholder="Any special requests or notes..."
+                class="w-full rounded-lg bg-white dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-warm-orange focus:ring-1 focus:ring-warm-orange resize-none transition-colors"
+              ></textarea>
+            </div>
+
+            <div id="payOptionLabel" class="text-xs font-semibold pt-1 border-t border-slate-200/70 dark:border-slate-700/70">Payment Option for New Order:</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="optPayLater" class="py-2 px-2.5 rounded-lg text-xs font-bold border transition-all">Pay Later (Add to Tab)</button>
+              <button type="button" id="optPayNow" class="py-2 px-2.5 rounded-lg text-xs font-bold border transition-all">Pay Now (Instant)</button>
+            </div>
+            <div id="payNowMethodWrap" class="hidden">
+              <select id="payNowMethod" class="trio-select w-full rounded-lg bg-white dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold">
+                <option value="Cash">Cash / كاش</option>
+                <option value="Card">Card / فيزا</option>
+                <option value="InstaPay">InstaPay / إنستاباي</option>
+              </select>
+            </div>
+            <div id="formAlert" class="hidden p-2.5 rounded-lg text-xs font-medium"></div>
+            <button type="button" id="confirmOrderBtn" class="w-full py-3 rounded-xl bg-warm-orange hover:bg-amber-400 text-slate-950 font-bold text-sm shadow flex items-center justify-center gap-2 transition-all">
+              <span class="material-symbols-outlined text-[18px]">check_circle</span>
+              <span id="confirmOrderBtnText">Confirm &amp; Send Order</span>
+            </button>
+          </div>
+
+          <!-- Active Customer Unified Tab (All Departments) -->
+          <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <span id="activeTabTitle" class="text-xs font-mono uppercase text-slate-500 dark:text-slate-400 font-semibold">Active Unified Tab (By Phone)</span>
+              <span id="tabItemCount" class="px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 font-mono text-[11px] font-semibold">0</span>
+            </div>
+            <div id="customerTabList" class="space-y-2">
+              <p class="text-xs text-slate-500 dark:text-slate-400 py-3 text-center">Enter your phone number above to load your open tab.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pinned Footer: Inter-Department Settlement, Balance Summary & Check-Out Button -->
+        <div class="shrink-0 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="space-y-2 text-xs">
+            <div id="deptSettlementMini" class="space-y-1 text-slate-500 dark:text-slate-400 font-mono"></div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 dark:border-slate-800 text-sm font-semibold">
+              <span id="lblTotalBill">Total Bill (All Depts)</span>
+              <span id="customerTabTotal" class="font-mono font-bold">0 EGP</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+              <span id="lblAlreadyPaid">Paid</span>
+              <span id="customerPaidTotal" class="font-mono">0 EGP</span>
+            </div>
+            <div class="flex items-center justify-between text-base font-extrabold text-amber-600 dark:text-warm-orange">
+              <span id="lblRemainingDue">Remaining Balance</span>
+              <span id="customerRemainingDue" class="font-mono">0 EGP</span>
+            </div>
+          </div>
+
+          <!-- Mandatory Check-Out Button -->
+          <button type="button" id="checkOutBtn" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition-all">
+            <span class="material-symbols-outlined text-[18px]">point_of_sale</span>
+            <span id="checkOutBtnText">Check Out &amp; Settle Account</span>
+          </button>
+
+          <!-- Print Unified Receipt Button -->
+          <button type="button" id="printCustomerReceiptBtn" class="w-full py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold text-xs flex items-center justify-center gap-2 transition-all">
+            <span class="material-symbols-outlined text-[16px]">print</span>
+            <span id="printReceiptBtnText">Print / View Receipt</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Mandatory Check-Out Settlement Modal -->
+    <div id="checkoutModal" class="hidden !mt-0 fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-700 p-6 sm:p-7 shadow-2xl space-y-4">
+        <div class="shrink-0 flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <span id="chkModalBadge" class="font-mono text-xs uppercase font-semibold"></span>
+            <h3 id="chkModalTitle" class="font-display font-bold text-xl mt-0.5"></h3>
+            <p id="chkModalSub" class="font-mono text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+          </div>
+          <button type="button" id="closeChkModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <div id="chkWarningBanner" class="shrink-0 hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs font-semibold"></div>
+        <div id="chkSettlementList" class="flex-1 min-h-0 space-y-2 max-h-60 overflow-y-auto trio-scroll pe-1"></div>
+        <div id="chkDeptSplit" class="shrink-0 p-3 rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-200 dark:border-slate-800 space-y-1 text-xs font-mono"></div>
+
+        <div id="chkMethodWrap" class="shrink-0 hidden space-y-2">
+          <label id="lblChkMethod" class="block text-xs font-semibold"></label>
+          <select id="chkMethodSelect" class="trio-select w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm font-semibold">
+            <option value="Cash">Cash / كاش</option>
+            <option value="Card">Card / فيزا</option>
+            <option value="InstaPay">InstaPay / إنستاباي</option>
+          </select>
+        </div>
+
+        <div class="shrink-0 flex items-center gap-3 pt-2">
+          <button type="button" id="confirmCheckOutPayBtn"
+            class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow transition-all"></button>
+          <button type="button" id="cancelChkModalBtn"
+            class="px-5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold text-sm"></button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script>
+    TrioApp.renderNavbar('booking');
+
+    const nameInput = document.getElementById('custName');
+    const phoneInput = document.getElementById('custPhone');
+    const locDeptSelect = document.getElementById('locDeptSelect');
+    const locationSelect = document.getElementById('locationSelect');
+    const notesInput = document.getElementById('orderNotes');
+    const alertBox = document.getElementById('formAlert');
+
+    let activeCategory = 'All';
+    let cart = []; // [{ serviceId, name, nameAr, dept, unitPrice, qty, image }]
+    let payNowMode = false; // Optional payment at order time
+
+    // Parse URL params (?dept=Cafe or ?offer=off-1)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('dept') && ['Cafe', 'PlayStation', 'Auto Zone'].includes(params.get('dept'))) {
+      activeCategory = params.get('dept');
+      locDeptSelect.value = params.get('dept');
+    }
+    if (params.get('offer')) {
+      const offers = TrioApp.load(TrioApp.KEYS.OFFERS, TrioApp.DEFAULT_OFFERS);
+      const services = TrioApp.load(TrioApp.KEYS.SERVICES, TrioApp.DEFAULT_SERVICES);
+      const off = offers.find(o => o.id === params.get('offer'));
+      if (off) {
+        locDeptSelect.value = off.dept;
+        if (Array.isArray(off.serviceIds) && off.serviceIds.length > 0) {
+          off.serviceIds.forEach(sid => {
+            const srv = services.find(s => s.id === sid && !s.soldOut);
+            if (srv) addToCart(srv, false);
+          });
+        } else {
+          cart.push({
+            serviceId: off.id,
+            name: off.title,
+            nameAr: off.titleAr || off.title,
+            dept: off.dept,
+            unitPrice: Number(off.offerPrice),
+            qty: 1,
+            image: off.image
+          });
+        }
+      }
+    }
+
+    function populateLocations() {
+      const dept = locDeptSelect.value;
+      const locations = TrioApp.load(TrioApp.KEYS.LOCATIONS, TrioApp.DEFAULT_LOCATIONS);
+      const spots = locations[dept] || [];
+      locationSelect.innerHTML = spots.map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+
+    function addToCart(srv, shouldRender = true) {
+      const deptStatus = TrioApp.load(TrioApp.KEYS.DEPT_STATUS, TrioApp.DEFAULT_DEPT_STATUS);
+      if (srv.soldOut || deptStatus[srv.dept] === false) return;
+      const existing = cart.find(c => c.serviceId === srv.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          serviceId: srv.id,
+          name: srv.name,
+          nameAr: srv.nameAr || srv.name,
+          dept: srv.dept,
+          unitPrice: Number(srv.price),
+          qty: 1,
+          image: srv.image
+        });
+      }
+      if (shouldRender) renderAll();
+    }
+
+    window.updateCartQty = function (srvId, delta) {
+      const item = cart.find(c => c.serviceId === srvId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(c => c.serviceId !== srvId);
+      }
+      renderInvoice();
+    };
+
+    window.updateOrderQty = function (orderId, delta) {
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      const ord = orders.find(o => o.id === orderId);
+      if (!ord || ord.paid || ord.status === 'Canceled') return;
+      const currentQty = Number(ord.qty || 1);
+      const unit = Number(ord.unitPrice || ord.price);
+      const nextQty = currentQty + delta;
+      if (nextQty <= 0) {
+        ord.status = 'Canceled';
+      } else {
+        ord.qty = nextQty;
+        ord.unitPrice = unit;
+        ord.price = unit * nextQty;
+      }
+      TrioApp.save(TrioApp.KEYS.ORDERS, orders);
+      renderInvoice();
+    };
+
+    function renderStaticLabels() {
+      const t = TrioApp.t;
+      document.getElementById('bookingHeader').innerHTML = `
+        <span class="font-mono text-xs font-semibold text-amber-600 dark:text-warm-orange uppercase tracking-wider">${t('MULTI-SERVICE RESERVATION', 'حجز وطلب موحد للأقسام')}</span>
+        <h1 class="font-display font-extrabold text-3xl sm:text-4xl mt-1">${t('Customer Booking & Live Invoice', 'حجز العميل والفاتورة المباشرة')}</h1>
+        <p class="text-slate-600 dark:text-slate-300 mt-1 text-sm sm:text-base">
+          ${t('Enter your info & location, browse services across all floors, pay now or later, and settle all departments at Check Out.', 'أدخل بياناتك ومكانك، تصفح خدمات الكافيه والصيانة والبلايستيشن، ادفع الآن أو لاحقاً، وصفّي حسابك بالكامل عند الـ Check Out.')}
+        </p>
+      `;
+      document.getElementById('lblCustName').textContent = t('Customer Name *', 'اسم العميل *');
+      document.getElementById('bookingSearchInput').placeholder = t('Search menu & services...', 'ابحث عن خدمة أو صنف...');
+      document.getElementById('custName').placeholder = t('e.g. Ahmed Mohamed', 'مثال: أحمد محمد');
+      document.getElementById('lblCustPhone').textContent = t('Egyptian Phone *', 'رقم الموبايل *');
+      document.getElementById('lblCustDept').textContent = t('Your Floor / Section', 'القسم / الطابق الحالي');
+      document.getElementById('lblCustSpot').textContent = t('Table / Room / Bay *', 'الطاولة / الغرفة / المحطة *');
+      document.getElementById('phoneHint').textContent = t('Invalid phone number — must be 11 digits starting with 010, 011, 012, or 015.', 'رقم الهاتف غير صحيح — يجب أن يكون 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.');
+      updatePhoneHintVisibility();
+
+      locDeptSelect.options[0].text = t('Cafe — First Floor', 'الكافيه — الدور الأول');
+      locDeptSelect.options[1].text = t('PlayStation — Second Floor', 'البلايستيشن — الدور الثاني');
+      locDeptSelect.options[2].text = t('Auto Zone — Ground Floor', 'الصيانة والسيارات — الدور الأرضي');
+
+      document.getElementById('invoiceHeader').innerHTML = `
+        <div>
+          <span class="font-mono text-[11px] text-amber-600 dark:text-warm-orange uppercase">${t('LIVE UNIFIED INVOICE', 'الفاتورة المباشرة الموحدة')}</span>
+          <h2 class="font-display font-bold text-lg">${t('Order & Tab Summary', 'تفاصيل الطلب والحساب')}</h2>
+        </div>
+        <span class="material-symbols-outlined text-warm-orange text-2xl">receipt_long</span>
+      `;
+      document.getElementById('cartSectionTitle').textContent = t('Current Cart (Adjust Quantities)', 'الطلبات الحالية (تعديل الكميات)');
+      
+      // Notes field translations
+      document.getElementById('orderNotesLabel').textContent = t('Order Notes / Message', 'ملاحظات أو رسالة للطلب');
+      document.getElementById('orderNotesOptional').textContent = t('(Optional)', '(اختياري)');
+      notesInput.placeholder = t('Any special requests or notes...', 'اكتب أي ملاحظات أو تفاصيل إضافية لطلبك...');
+
+      document.getElementById('payOptionLabel').textContent = t('Payment Option for New Order:', 'خيار الدفع للطلب الحالي:');
+      document.getElementById('optPayLater').textContent = t('Pay Later (Add to Tab)', 'الدفع لاحقاً (للحساب)');
+      document.getElementById('optPayNow').textContent = t('Pay Now (Instant)', 'الدفع الآن (فوري)');
+      document.getElementById('confirmOrderBtnText').textContent = t('Confirm & Send Order', 'تأكيد وإرسال الطلب');
+      document.getElementById('activeTabTitle').textContent = t('Active Unified Tab (By Phone)', 'الحساب المفتوح بالهاتف');
+      document.getElementById('lblTotalBill').textContent = t('Total Bill (All Depts)', 'إجمالي الفاتورة');
+      document.getElementById('lblAlreadyPaid').textContent = t('Paid', 'المدفوع');
+      document.getElementById('lblRemainingDue').textContent = t('Remaining Balance', 'المتبقي للدفع');
+      document.getElementById('checkOutBtnText').textContent = t('Check Out & Settle Account', 'Check Out وإنهاء الحساب');
+      document.getElementById('printReceiptBtnText').textContent = t('Print / View Receipt', 'طباعة / عرض الفاتورة');
+      document.getElementById('cancelChkModalBtn').textContent = t('Close', 'إغلاق');
+      document.getElementById('lblChkMethod').textContent = t('Select Payment Method to Settle Balance:', 'اختر طريقة الدفع لتصفية الرصيد:');
+    }
+
+    function renderCategoryTabs() {
+      const t = TrioApp.t;
+      const cats = [
+        { id: 'All', label: t('All Services', 'الكل'), icon: 'apps' },
+        { id: 'Cafe', label: t('Cafe', 'الكافيه'), icon: 'local_cafe' },
+        { id: 'Auto Zone', label: t('Auto Zone & Maintenance', 'الصيانة والسيارات'), icon: 'directions_car' },
+        { id: 'PlayStation', label: t('PlayStation', 'البلايستيشن'), icon: 'sports_esports' }
+      ];
+      document.getElementById('categoryTabs').innerHTML = cats.map(c => {
+        const active = activeCategory === c.id;
+        return `
+          <button type="button" data-cat="${c.id}"
+            class="cat-tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+              active
+                ? 'bg-warm-orange text-slate-950 shadow-md'
+                : 'bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-warm-orange'
+            }">
+            <span class="material-symbols-outlined text-[18px]">${c.icon}</span>
+            <span>${c.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.cat-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          if (['Cafe', 'Auto Zone', 'PlayStation'].includes(activeCategory)) {
+            locDeptSelect.value = activeCategory;
+            populateLocations();
+          }
+          renderCatalog();
+          renderCategoryTabs();
+        });
+      });
+    }
+
+    function renderCatalog() {
+      const t = TrioApp.t;
+      const lang = TrioApp.getLang();
+      const services = TrioApp.load(TrioApp.KEYS.SERVICES, TrioApp.DEFAULT_SERVICES);
+      const deptStatus = TrioApp.load(TrioApp.KEYS.DEPT_STATUS, TrioApp.DEFAULT_DEPT_STATUS);
+
+      const banner = document.getElementById('deptPauseBanner');
+      if (activeCategory !== 'All' && deptStatus[activeCategory] === false) {
+        banner.textContent = t(`${activeCategory} is currently paused by Admin.`, `قسم ${TrioApp.deptLabel(activeCategory)} متوقف مؤقتاً من الإدارة.`);
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const searchQ = (document.getElementById('bookingSearchInput')?.value || '').trim().toLowerCase();
+      let list;
+      if (searchQ) {
+        const base = activeCategory === 'All' ? services : services.filter(s => s.dept === activeCategory);
+        list = base.filter(s =>
+          (s.name && s.name.toLowerCase().includes(searchQ)) ||
+          (s.nameAr && s.nameAr.toLowerCase().includes(searchQ))
+        );
+      } else {
+        list = activeCategory === 'All'
+          ? services.filter(s => deptStatus[s.dept] !== false)
+          : (deptStatus[activeCategory] === false ? [] : services.filter(s => s.dept === activeCategory));
+      }
+      document.getElementById('servicesGrid').innerHTML = list.map(s => {
+        const sName = lang === 'ar' ? (s.nameAr || s.name) : s.name;
+        const isSoldOut = s.soldOut === true;
+        const isDeptPaused = deptStatus[s.dept] === false;
+        const disabled = isSoldOut || isDeptPaused;
+
+        return `
+          <article class="group visual-card card-hover ${disabled ? 'sold-out-card' : ''} rounded-2xl bg-white dark:bg-[#1C2430] border ${disabled ? 'border-red-500/40' : 'border-slate-200 dark:border-slate-800'} overflow-hidden flex flex-col justify-between shadow-md">
+            <div>
+              <div class="relative aspect-[4/3] w-full overflow-hidden bg-slate-900">
+                <img src="${s.image}" alt="${sName}" loading="lazy" class="w-full h-full object-cover object-center transition-transform duration-300 ${disabled ? '' : 'group-hover:scale-105'}">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#101827]/90 via-transparent to-transparent"></div>
+                <span class="absolute top-2.5 ${lang === 'ar' ? 'right-2.5' : 'left-2.5'} px-2.5 py-1 rounded-md bg-black/65 backdrop-blur text-white font-mono text-[10px]">
+                  ${TrioApp.deptLabel(s.dept)}
+                </span>
+                ${isDeptPaused ? `
+                  <div class="absolute inset-0 bg-black/55 flex items-center justify-center">
+                    <span class="sold-out-stamp">${t('CLOSED', 'مغلق مؤقتاً')}</span>
+                  </div>
+                ` : (isSoldOut ? `
+                  <div class="absolute inset-0 bg-black/55 flex items-center justify-center">
+                    <span class="sold-out-stamp">${t('SOLD OUT', 'نفذت الكمية')}</span>
+                  </div>
+                ` : '')}
+              </div>
+              <div class="p-4">
+                <h3 class="font-display font-bold text-base leading-snug line-clamp-2 min-h-[2.75rem]">${sName}</h3>
+                <div class="font-mono font-extrabold text-lg text-amber-600 dark:text-warm-orange mt-1.5">${s.price} EGP</div>
+              </div>
+            </div>
+            <div class="px-4 pb-4">
+              <button type="button" data-srv-id="${s.id}" ${disabled ? 'disabled' : ''}
+                class="add-srv-btn w-full py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all ${
+                  disabled
+                    ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
+                    : 'bg-warm-orange hover:bg-amber-400 text-slate-950 shadow-sm'
+                }">
+                <span class="material-symbols-outlined text-[16px]">${isSoldOut ? 'block' : 'add_shopping_cart'}</span>
+                <span>${isSoldOut ? t('Sold Out', 'غير متوفر') : isDeptPaused ? t('Section Paused', 'القسم متوقف') : t('Add to Invoice', 'أضف للفاتورة')}</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.add-srv-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const srv = services.find(x => x.id === btn.dataset.srvId);
+          if (srv) addToCart(srv, true);
+        });
+      });
+    }
+
+    function renderPayOptionButtons() {
+      const laterBtn = document.getElementById('optPayLater');
+      const nowBtn = document.getElementById('optPayNow');
+      const wrap = document.getElementById('payNowMethodWrap');
+      if (payNowMode) {
+        nowBtn.className = 'py-2 px-2.5 rounded-lg text-xs font-bold border border-emerald-500 bg-emerald-500/20 text-emerald-500';
+        laterBtn.className = 'py-2 px-2.5 rounded-lg text-xs font-bold border border-slate-300 dark:border-slate-700 text-slate-500';
+        wrap.classList.remove('hidden');
+      } else {
+        laterBtn.className = 'py-2 px-2.5 rounded-lg text-xs font-bold border border-warm-orange bg-amber-500/20 text-amber-600 dark:text-warm-orange';
+        nowBtn.className = 'py-2 px-2.5 rounded-lg text-xs font-bold border border-slate-300 dark:border-slate-700 text-slate-500';
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function renderInvoice() {
+      const t = TrioApp.t;
+      const lang = TrioApp.getLang();
+      const services = TrioApp.load(TrioApp.KEYS.SERVICES, TrioApp.DEFAULT_SERVICES);
+      const cartHost = document.getElementById('cartItemsList');
+      const totalCartQty = cart.reduce((s, c) => s + c.qty, 0);
+      document.getElementById('cartItemCount').textContent = `${totalCartQty}`;
+
+      if (cart.length === 0) {
+        cartHost.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 py-3 text-center">${t('No items in cart yet. Click "Add to Invoice" on any service.', 'السلة فارغة حالياً. اختر أي خدمة لإضافتها.')}</p>`;
+      } else {
+        cartHost.innerHTML = cart.map(c => {
+          const cname = lang === 'ar' ? c.nameAr : c.name;
+          return `
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-[#222B3A] border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img src="${c.image || 'assets/images/srv-coffee.jpg'}" alt="${cname}" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-slate-700">
+                <div class="min-w-0">
+                  <div class="font-semibold text-xs truncate">${cname}</div>
+                  <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">${TrioApp.deptLabel(c.dept)} • ${c.unitPrice} EGP</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="updateCartQty('${c.serviceId}', -1)" class="w-6 h-6 rounded bg-slate-200 dark:bg-slate-700 font-bold text-xs hover:bg-red-500 hover:text-white transition-colors">-</button>
+                <span class="font-mono text-xs font-bold w-5 text-center">${c.qty}</span>
+                <button type="button" onclick="updateCartQty('${c.serviceId}', 1)" class="w-6 h-6 rounded bg-slate-200 dark:bg-slate-700 font-bold text-xs hover:bg-warm-orange hover:text-slate-950 transition-colors">+</button>
+                <span class="font-mono font-bold text-xs text-amber-600 dark:text-warm-orange ms-1 min-w-[3.25rem] text-end">${c.unitPrice * c.qty}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Active Unified Tab by Phone
+      const phone = phoneInput.value.trim();
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      const matching = phone ? orders.filter(o => o.phone === phone && o.status !== 'Canceled' && !(o.status === 'Completed' && o.paid)) : [];
+
+      document.getElementById('tabItemCount').textContent = `${matching.length}`;
+      const tabHost = document.getElementById('customerTabList');
+
+      if (!phone) {
+        tabHost.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 py-3 text-center">${t('Enter your phone number above to load your open tab.', 'أدخل رقم هاتفك بالأعلى لعرض حسابك المفتوح.')}</p>`;
+      } else if (matching.length === 0) {
+        tabHost.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 py-3 text-center">${t('No submitted orders yet for this phone.', 'لا توجد طلبات مسجلة لهذا الرقم حتى الآن.')}</p>`;
+      } else {
+        tabHost.innerHTML = matching.map(o => {
+          const qty = Number(o.qty || 1);
+          const matchedSrv = services.find(s => s.id === o.serviceId);
+          const displayName = lang === 'ar' && matchedSrv ? (matchedSrv.nameAr || o.serviceName) : o.serviceName;
+          return `
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-[#222B3A] border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold text-xs truncate">${displayName} <span class="font-mono text-slate-400">×${qty}</span></div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${TrioApp.deptLabel(o.dept)} • ${o.location}</div>
+                <div class="text-[10px] font-mono text-sky-500 dark:text-sky-400 truncate">${TrioApp.orderedByLabel(o)}</div>
+                ${o.notes ? `<div class="text-[10px] text-amber-600 dark:text-amber-300 mt-0.5 italic truncate">📝 ${o.notes}</div>` : ''}
+                <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-mono ${o.paid ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'}">
+                  ${o.status} • ${o.paid ? t('PAID', 'مدفوع') : t('UNPAID', 'غير مدفوع')}
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${!o.paid ? `
+                  <button type="button" onclick="updateOrderQty('${o.id}', -1)" class="w-5 h-5 rounded bg-slate-200 dark:bg-slate-700 text-xs font-bold hover:bg-red-500 hover:text-white transition-colors">-</button>
+                  <button type="button" onclick="updateOrderQty('${o.id}', 1)" class="w-5 h-5 rounded bg-slate-200 dark:bg-slate-700 text-xs font-bold hover:bg-warm-orange hover:text-slate-950 transition-colors">+</button>
+                ` : ''}
+                <span class="font-mono font-bold text-xs">${o.price} EGP</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Compute Totals + Inter-department Settlement
+      const cartSum = cart.reduce((s, c) => s + c.unitPrice * c.qty, 0);
+      const tabTotal = matching.reduce((s, o) => s + Number(o.price || 0), 0);
+      const paidTotal = matching.filter(o => o.paid).reduce((s, o) => s + Number(o.price || 0), 0);
+      const unpaidTab = tabTotal - paidTotal;
+
+      const deptTotals = { 'Cafe': 0, 'Auto Zone': 0, 'PlayStation': 0 };
+      matching.forEach(o => { deptTotals[o.dept] = (deptTotals[o.dept] || 0) + Number(o.price || 0); });
+      cart.forEach(c => { deptTotals[c.dept] = (deptTotals[c.dept] || 0) + c.unitPrice * c.qty; });
+
+      document.getElementById('deptSettlementMini').innerHTML = Object.entries(deptTotals)
+        .filter(([, v]) => v > 0)
+        .map(([d, v]) => `<div class="flex justify-between"><span>${TrioApp.deptLabel(d)}</span><span>${v} EGP</span></div>`)
+        .join('');
+
+      document.getElementById('customerTabTotal').textContent = `${tabTotal + cartSum} EGP`;
+      document.getElementById('customerPaidTotal').textContent = `${paidTotal} EGP`;
+      document.getElementById('customerRemainingDue').textContent = `${unpaidTab + (payNowMode ? 0 : cartSum)} EGP`;
+    }
+
+    function renderAll() {
+      renderStaticLabels();
+      if (TrioApp.refreshSelects) TrioApp.refreshSelects();
+      renderCategoryTabs();
+      renderCatalog();
+      renderPayOptionButtons();
+      renderInvoice();
+    }
+
+    document.getElementById('optPayLater').addEventListener('click', () => {
+      payNowMode = false;
+      renderPayOptionButtons();
+      renderInvoice();
+    });
+    document.getElementById('optPayNow').addEventListener('click', () => {
+      payNowMode = true;
+      renderPayOptionButtons();
+      renderInvoice();
+    });
+
+    locDeptSelect.addEventListener('change', populateLocations);
+    function updatePhoneHintVisibility() {
+      const hint = document.getElementById('phoneHint');
+      const val = phoneInput.value.trim();
+      if (val.length > 0 && !TrioApp.isValidPhone(val)) {
+        hint.classList.remove('hidden');
+      } else {
+        hint.classList.add('hidden');
+      }
+    }
+
+    phoneInput.addEventListener('input', () => { updatePhoneHintVisibility(); renderInvoice(); });
+    document.getElementById('bookingSearchInput').addEventListener('input', renderCatalog);
+
+    document.getElementById('confirmOrderBtn').addEventListener('click', () => {
+      const t = TrioApp.t;
+      const name = nameInput.value.trim();
+      const phone = phoneInput.value.trim();
+      const location = locationSelect.value;
+      const orderNotes = notesInput.value.trim();
+
+      if (cart.length === 0) {
+        alertBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-300';
+        alertBox.textContent = t('Please add at least one service to your cart first.', 'أضف خدمة واحدة على الأقل للفاتورة أولاً.');
+        alertBox.classList.remove('hidden');
+        return;
+      }
+      if (!name) {
+        alertBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-red-500/15 border border-red-500/40 text-red-600 dark:text-red-300';
+        alertBox.textContent = t('Please enter your name.', 'برجاء إدخال اسم العميل.');
+        alertBox.classList.remove('hidden');
+        nameInput.focus();
+        return;
+      }
+      if (!TrioApp.isValidPhone(phone)) {
+        alertBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-red-500/15 border border-red-500/40 text-red-600 dark:text-red-300';
+        alertBox.textContent = t('Invalid Egyptian phone! Must be 11 digits (010/011/012/015).', 'رقم الهاتف غير صحيح! يجب أن يكون 11 رقم يبدأ بـ 010/011/012/015.');
+        alertBox.classList.remove('hidden');
+        phoneInput.focus();
+        return;
+      }
+
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      const now = new Date();
+      const stamp = now.toISOString().slice(0, 10) + ' ' + now.toTimeString().slice(0, 5);
+      const method = payNowMode ? document.getElementById('payNowMethod').value : null;
+
+      cart.forEach(c => {
+        orders.unshift({
+          id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+          customerName: name,
+          phone: phone,
+          dept: c.dept,
+          location: location,
+          serviceId: c.serviceId,
+          serviceName: c.name,
+          qty: c.qty,
+          unitPrice: c.unitPrice,
+          price: c.unitPrice * c.qty,
+          notes: orderNotes,
+          status: 'In Progress',
+          paid: payNowMode,
+          paymentMethod: method,
+          collectedBy: payNowMode ? (locDeptSelect.value || c.dept) : null,
+          orderedByType: 'customer',
+          orderedBy: name,
+          createdAt: stamp
+        });
+      });
+
+      TrioApp.save(TrioApp.KEYS.ORDERS, orders);
+      cart = [];
+      notesInput.value = '';
+      alertBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300';
+      alertBox.textContent = payNowMode
+        ? t('Order confirmed & paid immediately!', 'تم تأكيد الطلب والدفع بنجاح!')
+        : t('Order added to your open tab! You can pay anytime or at Check Out.', 'تم إضافة الطلب لحسابك المفتوح! يمكنك الدفع الآن أو عند الـ Check Out.');
+      alertBox.classList.remove('hidden');
+      renderInvoice();
+    });
+
+    // Mandatory Check-Out Verification Modal
+    const chkModal = document.getElementById('checkoutModal');
+    document.getElementById('checkOutBtn').addEventListener('click', () => {
+      const t = TrioApp.t;
+      const lang = TrioApp.getLang();
+      const phone = phoneInput.value.trim();
+      if (!TrioApp.isValidPhone(phone)) {
+        alertBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-red-500/15 border border-red-500/40 text-red-600 dark:text-red-300';
+        alertBox.textContent = t('Enter your 11-digit phone number to Check Out.', 'أدخل رقم هاتفك لإتمام الـ Check Out.');
+        alertBox.classList.remove('hidden');
+        phoneInput.focus();
+        return;
+      }
+
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      const services = TrioApp.load(TrioApp.KEYS.SERVICES, TrioApp.DEFAULT_SERVICES);
+      const custOrders = orders.filter(o => o.phone === phone && o.status !== 'Canceled' && !(o.status === 'Completed' && o.paid));
+      if (custOrders.length === 0) {
+        alertBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-300';
+        alertBox.textContent = t('No submitted orders found for this phone.', 'لا توجد طلبات مسجلة لهذا الرقم.');
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      const unpaidOrders = custOrders.filter(o => !o.paid);
+      const unpaidSum = unpaidOrders.reduce((s, o) => s + Number(o.price || 0), 0);
+      const totalSum = custOrders.reduce((s, o) => s + Number(o.price || 0), 0);
+
+      const deptSettlement = { 'Cafe': 0, 'Auto Zone': 0, 'PlayStation': 0 };
+      custOrders.forEach(o => { deptSettlement[o.dept] = (deptSettlement[o.dept] || 0) + Number(o.price || 0); });
+
+      document.getElementById('chkModalTitle').textContent = `${custOrders[0].customerName} — ${t('Check Out', 'مغادرة وتصفية الحساب')}`;
+      document.getElementById('chkModalSub').textContent = `${t('Phone:', 'الهاتف:')} ${phone} • ${t('Total Bill:', 'الإجمالي:')} ${totalSum} EGP`;
+
+      document.getElementById('chkSettlementList').innerHTML = custOrders.map(o => {
+        const matchedSrv = services.find(s => s.id === o.serviceId);
+        const displayName = lang === 'ar' && matchedSrv ? (matchedSrv.nameAr || o.serviceName) : o.serviceName;
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-[#222B3A] border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
+            <div>
+              <div class="font-semibold">${displayName} ×${o.qty || 1}</div>
+              <div class="text-slate-500">${TrioApp.deptLabel(o.dept)} • <span class="text-sky-400">${TrioApp.orderedByLabel(o)}</span></div>
+              ${o.notes ? `<div class="text-[10px] text-amber-500 italic">📝 ${o.notes}</div>` : ''}
+            </div>
+            <div class="text-end font-mono">
+              <div class="font-bold">${o.price} EGP</div>
+              <span class="${o.paid ? 'text-emerald-500' : 'text-red-400 font-bold'}">${o.paid ? t('PAID', 'مدفوع') : t('DUE NOW', 'مستحق')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('chkDeptSplit').innerHTML =
+        `<div class="text-amber-600 dark:text-warm-orange font-bold mb-1">${t('Inter-Department Settlement Breakdown:', 'تصفية الحسابات بين الأقسام:')}</div>` +
+        Object.entries(deptSettlement).filter(([, v]) => v > 0).map(([d, v]) =>
+          `<div class="flex justify-between"><span>${TrioApp.deptLabel(d)}</span><span>${v} EGP</span></div>`
+        ).join('');
+
+      const warn = document.getElementById('chkWarningBanner');
+      const methodWrap = document.getElementById('chkMethodWrap');
+      const confirmBtn = document.getElementById('confirmCheckOutPayBtn');
+
+      if (unpaidSum > 0) {
+        document.getElementById('chkModalBadge').textContent = t('PAYMENT REQUIRED FOR CHECK OUT', 'الدفع إجباري لإتمام الـ Check Out');
+        document.getElementById('chkModalBadge').className = 'font-mono text-xs uppercase font-semibold text-red-500';
+        warn.textContent = t(
+          `You have an unpaid balance of ${unpaidSum} EGP. Payment is mandatory at Check Out to clear all departments.`,
+          `لديك رصيد غير مدفوع بقيمة ${unpaidSum} جنيه. يجب سداد المبلغ بالكامل عند الـ Check Out لتصفية حساب كل الأقسام.`
+        );
+        warn.classList.remove('hidden');
+        methodWrap.classList.remove('hidden');
+        confirmBtn.textContent = t(`Pay ${unpaidSum} EGP & Complete Check Out`, `دفع ${unpaidSum} جنيه وإتمام المغادرة`);
+      } else {
+        document.getElementById('chkModalBadge').textContent = t('BALANCE ZERO • READY FOR CHECK OUT', 'الرصيد صفر • جاهز للمغادرة');
+        document.getElementById('chkModalBadge').className = 'font-mono text-xs uppercase font-semibold text-emerald-500';
+        warn.classList.add('hidden');
+        methodWrap.classList.add('hidden');
+        confirmBtn.textContent = t('Confirm Check Out (All Paid)', 'تأكيد المغادرة (تم السداد بالكامل)');
+      }
+
+      chkModal.classList.remove('hidden');
+    });
+
+    document.getElementById('printCustomerReceiptBtn').addEventListener('click', () => {
+      const phone = phoneInput.value.trim();
+      if (!TrioApp.isValidPhone(phone)) {
+        alertBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-red-500/15 border border-red-500/40 text-red-600 dark:text-red-300';
+        alertBox.textContent = TrioApp.t('Enter your 11-digit phone number first.', 'أدخل رقم هاتفك أولاً لعرض الفاتورة.');
+        alertBox.classList.remove('hidden');
+        phoneInput.focus();
+        return;
+      }
+      if (TrioApp.printReceipt) TrioApp.printReceipt(phone);
+    });
+
+    document.getElementById('confirmCheckOutPayBtn').addEventListener('click', () => {
+      const t = TrioApp.t;
+      const phone = phoneInput.value.trim();
+      const method = document.getElementById('chkMethodSelect').value;
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      orders.forEach(o => {
+        if (o.phone === phone && o.status !== 'Canceled' && !(o.status === 'Completed' && o.paid)) {
+          if (!o.paid) {
+            o.paid = true;
+            o.paymentMethod = method;
+            o.collectedBy = locDeptSelect.value || o.dept;
+          }
+          o.status = 'Completed';
+        }
+      });
+      TrioApp.save(TrioApp.KEYS.ORDERS, orders);
+      chkModal.classList.add('hidden');
+      alertBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300';
+      alertBox.textContent = t('Check Out complete! All departments settled and balance is 0 EGP.', 'تم الـ Check Out بنجاح! تمت تصفية جميع الأقسام ورصيدك الآن 0 جنيه.');
+      alertBox.classList.remove('hidden');
+      renderInvoice();
+      if (TrioApp.printReceipt) TrioApp.printReceipt(phone);
+    });
+
+    document.getElementById('closeChkModalBtn').addEventListener('click', () => chkModal.classList.add('hidden'));
+    document.getElementById('cancelChkModalBtn').addEventListener('click', () => chkModal.classList.add('hidden'));
+
+    populateLocations();
+    renderAll();
+    window.addEventListener('trio:langchange', renderAll);
+    window.addEventListener('storage', (e) => {
+      if (e.key && e.key.startsWith('trio_')) {
+        populateLocations();
+        renderAll();
+      }
+    });
+  </script>
+</body>
+</html>

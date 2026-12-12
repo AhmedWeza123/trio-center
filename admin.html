@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRIO CENTER — Admin Control Panel</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'warm-orange': '#F59E0B',
+            'cream': '#F8F5EF',
+            'dark-bg': '#101827',
+            'dark-card': '#1C2430',
+            'dark-elevated': '#222B3A'
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', '"Cairo"', 'sans-serif'],
+            body: ['"Inter"', '"Cairo"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col bg-[#F8F5EF] dark:bg-[#101827] text-slate-900 dark:text-white font-body antialiased">
+  <div id="trioNavbar"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Admin Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+      <div>
+        <span id="adminBadge" class="font-mono text-xs font-semibold text-amber-600 dark:text-warm-orange uppercase">MASTER CONTROL • ADMIN ACCESS</span>
+        <h1 id="adminTitle" class="font-display font-extrabold text-2xl sm:text-3xl mt-0.5">TRIO CENTER Admin Dashboard</h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" id="resetDemoBtn"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#1C2430] border border-red-500/40 hover:bg-red-500/15 text-red-500 font-semibold text-sm transition-all">
+          <span class="material-symbols-outlined text-[18px]">restart_alt</span>
+          <span id="lblResetDemo">Reset Demo Data</span>
+        </button>
+        <button type="button" id="exportXmlBtn"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#1C2430] border border-slate-300 dark:border-slate-700 hover:border-warm-orange font-semibold text-sm transition-all">
+          <span class="material-symbols-outlined text-[18px] text-sky-400">code</span>
+          <span id="lblExportXml">Export XML</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Financial & Operations KPI Cards (Clickable for Details) -->
+    <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <button type="button" onclick="openAdminKpiModal('paid')"
+        class="text-start rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 hover:border-emerald-500 p-5 shadow-sm transition-all cursor-pointer group">
+        <div class="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
+          <span id="lblKpiPaid">COLLECTED REVENUE (PAID)</span>
+          <span class="material-symbols-outlined text-emerald-500 group-hover:scale-110 transition-transform">payments</span>
+        </div>
+        <div id="kpiPaidRevenue" class="font-mono font-extrabold text-2xl sm:text-3xl text-emerald-500 mt-2">0 EGP</div>
+      </button>
+
+      <button type="button" onclick="openAdminKpiModal('unpaid')"
+        class="text-start rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 hover:border-warm-orange p-5 shadow-sm transition-all cursor-pointer group">
+        <div class="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
+          <span id="lblKpiUnpaid">UNCOLLECTED IN HALL</span>
+          <span class="material-symbols-outlined text-warm-orange group-hover:scale-110 transition-transform">pending_actions</span>
+        </div>
+        <div id="kpiUnpaidFloor" class="font-mono font-extrabold text-2xl sm:text-3xl text-amber-600 dark:text-warm-orange mt-2">0 EGP</div>
+      </button>
+
+      <button type="button" onclick="openAdminKpiModal('completed')"
+        class="text-start rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 hover:border-sky-400 p-5 shadow-sm transition-all cursor-pointer group">
+        <div class="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
+          <span id="lblKpiDone">COMPLETED ORDERS</span>
+          <span class="material-symbols-outlined text-sky-400 group-hover:scale-110 transition-transform">task_alt</span>
+        </div>
+        <div id="kpiCompletedCount" class="font-mono font-extrabold text-2xl sm:text-3xl mt-2">0</div>
+      </button>
+
+      <button type="button" onclick="openAdminKpiModal('inprog')"
+        class="text-start rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 hover:border-amber-400 p-5 shadow-sm transition-all cursor-pointer group">
+        <div class="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
+          <span id="lblKpiInProg">IN-PROGRESS ORDERS</span>
+          <span class="material-symbols-outlined text-amber-400 group-hover:scale-110 transition-transform">hourglass_top</span>
+        </div>
+        <div id="kpiInProgressCount" class="font-mono font-extrabold text-2xl sm:text-3xl text-amber-500 mt-2">0</div>
+      </button>
+
+      <button type="button" onclick="openAdminKpiModal('canceled')"
+        class="text-start rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 hover:border-red-400 p-5 shadow-sm transition-all cursor-pointer group">
+        <div class="flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
+          <span id="lblKpiCancel">CANCELED ORDERS</span>
+          <span class="material-symbols-outlined text-red-400 group-hover:scale-110 transition-transform">cancel</span>
+        </div>
+        <div id="kpiCanceledCount" class="font-mono font-extrabold text-2xl sm:text-3xl text-red-500 mt-2">0</div>
+      </button>
+    </div>
+
+    <!-- Admin Main View Switcher Tabs (Prevents Page Bloat) -->
+    <div class="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 shadow-sm w-fit">
+      <button type="button" id="viewTabOrders" onclick="setAdminMainView('orders')"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all">
+        <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+        <span id="lblViewOrders">Orders, Invoices & Settlement</span>
+      </button>
+      <button type="button" id="viewTabCatalog" onclick="setAdminMainView('catalog')"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all">
+        <span class="material-symbols-outlined text-[18px]">inventory_2</span>
+        <span id="lblViewCatalog">Catalog, Spots & Offers</span>
+      </button>
+      <button type="button" id="viewTabUsers" onclick="setAdminMainView('users')"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all">
+        <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
+        <span id="lblViewUsers">Admins & Staff Accounts</span>
+      </button>
+    </div>
+
+    <!-- VIEW 1: ORDERS, INVOICES & SETTLEMENT -->
+    <div id="adminViewOrders" class="space-y-6">
+      <!-- Inter-Department Financial Settlement & Switches -->
+      <div class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <div>
+            <h2 id="lblSwitchHeading" class="font-display font-bold text-lg">Department Operational Switches</h2>
+            <p id="lblSwitchDesc" class="text-xs text-slate-500 dark:text-slate-400">Toggle floor availability in real time.</p>
+          </div>
+          <div id="deptSwitchesGrid" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3"></div>
+        </div>
+
+        <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <div>
+            <h2 id="lblSettleHeading" class="font-display font-bold text-lg">Inter-Department Financial Settlement</h2>
+            <p id="lblSettleDesc" class="text-xs text-slate-500 dark:text-slate-400">Real-time revenue split across Cafe, Auto Zone & PlayStation.</p>
+          </div>
+          <div id="deptSettlementGrid" class="grid sm:grid-cols-3 gap-3"></div>
+          <div id="deptCrossDues" class="p-3.5 rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Unified Customer Invoices Grouped by Name & Phone -->
+      <section class="rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span id="lblUnifiedBadge" class="font-mono text-xs text-amber-600 dark:text-warm-orange uppercase font-semibold">CONSOLIDATED BILLING</span>
+            <h2 id="lblUnifiedHeading" class="font-display font-bold text-xl">Unified Customer Invoices (Grouped by Name & Phone)</h2>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-[380px] overflow-y-auto trio-scroll">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr id="unifiedInvoicesHead" class="border-b border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-500 dark:text-slate-400 uppercase"></tr>
+            </thead>
+            <tbody id="unifiedInvoicesBody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Department-Separated Orders & History -->
+      <section class="rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 id="lblOrdersHeading" class="font-display font-bold text-xl">Department Orders & History</h2>
+            <p id="lblOrdersDesc" class="text-xs text-slate-500 dark:text-slate-400">Filter by department, order status, or payment state.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="adminDeptTabs" class="flex flex-wrap items-center gap-1.5 mr-2"></div>
+            <div id="orderFilterBar" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-[420px] overflow-y-auto trio-scroll">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr id="adminOrdersHead" class="border-b border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-500 dark:text-slate-400 uppercase"></tr>
+            </thead>
+            <tbody id="adminOrdersBody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: CATALOG, SPOTS & OFFERS MANAGEMENT -->
+    <div id="adminViewCatalog" class="hidden space-y-6">
+      <!-- Services Management (Full Width + Top Action Buttons + Dept Filter + Search) -->
+      <section class="rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <h2 id="lblCatalogHeading" class="font-display font-bold text-xl">Manage Services, Prices, Images & Home Featured</h2>
+            <p id="lblCatalogDesc" class="text-xs text-slate-500 dark:text-slate-400">Filter by department or search by name to edit items, toggle Sold Out, or pin to Home.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" id="openServiceModalBtn"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-sm transition-all">
+              <span class="material-symbols-outlined text-[18px]">add_circle</span>
+              <span id="lblAddSrvBtn">+ Add New Service</span>
+            </button>
+            <button type="button" id="openSpotModalBtn"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-warm-orange hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-sm transition-all">
+              <span class="material-symbols-outlined text-[18px]">meeting_room</span>
+              <span id="lblAddSpotBtn">+ Add / Manage Spots</span>
+            </button>
+            <button type="button" id="openOfferModalBtn"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-sm transition-all">
+              <span class="material-symbols-outlined text-[18px]">local_offer</span>
+              <span id="lblAddOfferBtn">+ Add New Offer</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter by Department + Search -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div id="catalogDeptFilterBar" class="flex flex-wrap items-center gap-1.5"></div>
+          <div class="relative w-full sm:w-72">
+            <span class="material-symbols-outlined text-[18px] text-slate-400 absolute top-1/2 -translate-y-1/2 left-3">search</span>
+            <input id="catalogSearchInput" type="text" placeholder="Search service name..."
+              class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 pl-9 pr-3.5 py-2 text-sm">
+          </div>
+        </div>
+
+        <div id="adminServicesGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+      </section>
+
+      <!-- Exclusive Offers Management (Home Page Offers) -->
+      <section class="rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+        <div>
+          <span class="font-mono text-xs text-amber-600 dark:text-warm-orange uppercase font-semibold">HOME PAGE PROMOTIONS</span>
+          <h2 id="lblOffersHeading" class="font-display font-bold text-xl">Exclusive Cross-Floor Offers</h2>
+          <p id="lblOffersDesc" class="text-xs text-slate-500 dark:text-slate-400">Add, edit, or remove exclusive offers displayed on the Home page.</p>
+        </div>
+        <div id="adminOffersGrid" class="grid md:grid-cols-3 gap-4"></div>
+      </section>
+    </div>
+
+    <!-- VIEW 3: ADMINS & STAFF ACCOUNTS MANAGEMENT -->
+    <div id="adminViewUsers" class="hidden space-y-6">
+      <section class="rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <span class="font-mono text-xs text-amber-600 dark:text-warm-orange uppercase font-semibold">ACCESS CONTROL</span>
+            <h2 id="lblUsersHeading" class="font-display font-bold text-xl">Admins & Department Staff Accounts</h2>
+            <p id="lblUsersDesc" class="text-xs text-slate-500 dark:text-slate-400">Add new admin or staff accounts, or update existing usernames and passwords.</p>
+          </div>
+          <button type="button" id="openUserModalBtn"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-warm-orange hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-sm transition-all">
+            <span class="material-symbols-outlined text-[18px]">person_add</span>
+            <span id="lblAddUserBtn">+ Add Account</span>
+          </button>
+        </div>
+
+        <div id="adminUsersGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+    </div>
+
+    <!-- XML Export Drawer -->
+    <div id="xmlPanel" class="hidden rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg">Generated XML Snapshot</h3>
+        <div class="flex items-center gap-3">
+          <button type="button" id="copyXmlBtn" class="text-xs font-semibold text-sky-400 hover:underline">Copy XML</button>
+          <button type="button" id="closeXmlBtn" class="text-xs font-semibold text-slate-400 hover:text-white">Hide XML</button>
+        </div>
+      </div>
+      <pre id="xmlOutput" class="p-4 rounded-xl bg-slate-950 text-emerald-400 font-mono text-xs overflow-x-auto max-h-64"></pre>
+    </div>
+
+    <!-- Add / Edit Service Modal -->
+    <div id="serviceModal" class="hidden !mt-0 fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-700 p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="serviceModalHeading" class="font-display font-bold text-xl">Add / Edit Service</h3>
+          <button type="button" id="closeServiceModalBtn" class="p-1 text-slate-400 hover:text-white">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <form id="serviceEditorForm" class="space-y-4">
+          <input type="hidden" id="editSrvId">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Service / Item Name (EN) *</label>
+            <input id="editSrvName" type="text" required placeholder="e.g. Caramel Macchiato"
+              class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Service Name (AR)</label>
+            <input id="editSrvNameAr" type="text" placeholder="مثال: كراميل ماكياتو"
+              class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Department *</label>
+              <select id="editSrvDept" class="trio-select w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+                <option value="Cafe">Cafe</option>
+                <option value="PlayStation">PlayStation</option>
+                <option value="Auto Zone">Auto Zone</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Price (EGP) *</label>
+              <input id="editSrvPrice" type="number" min="1" required placeholder="100"
+                class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-mono">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Service Photo</label>
+            <select id="editSrvImage" class="trio-select w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+              <option value="assets/images/srv-coffee.jpg">Double Espresso Photo</option>
+              <option value="assets/images/srv-spanish-latte.jpg">Spanish Latte Photo</option>
+              <option value="assets/images/srv-caramel-macchiato.jpg">Iced Caramel Macchiato Photo</option>
+              <option value="assets/images/srv-food.jpg">Club Sandwich Photo</option>
+              <option value="assets/images/srv-beef-burger.jpg">Beef Burger & Fries Photo</option>
+              <option value="assets/images/srv-margherita-pizza.jpg">Margherita Pizza Photo</option>
+              <option value="assets/images/srv-mango-smoothie.jpg">Mango Smoothie Photo</option>
+              <option value="assets/images/srv-mint-lemonade.jpg">Mint Lemonade Photo</option>
+              <option value="assets/images/srv-lava-cake.jpg">Chocolate Lava Cake Photo</option>
+              <option value="assets/images/srv-gaming-ctrl.jpg">PS5 Standard Station Photo</option>
+              <option value="assets/images/floor-gaming.jpg">VIP PS5 Gaming Room Photo</option>
+              <option value="assets/images/srv-fifa-tournament.jpg">FC26 Tournament Photo</option>
+              <option value="assets/images/srv-racing-sim.jpg">Racing Simulator Photo</option>
+              <option value="assets/images/srv-vr-gaming.jpg">VR Gaming Photo</option>
+              <option value="assets/images/floor-auto.jpg">Exterior Foam Wash Photo</option>
+              <option value="assets/images/srv-auto-detailing.jpg">Full Car Detailing Photo</option>
+              <option value="assets/images/srv-ceramic-coating.jpg">Ceramic Coating Photo</option>
+              <option value="assets/images/srv-oil-change.jpg">Synthetic Oil Change Photo</option>
+              <option value="assets/images/srv-auto-diag.jpg">OBD2 Diagnostics Photo</option>
+              <option value="assets/images/srv-tire-service.jpg">Tire Balancing & Nitrogen Photo</option>
+              <option value="assets/images/srv-iced-mocha.jpg">Iced Chocolate Mocha Photo</option>
+              <option value="assets/images/srv-turkey-croissant.jpg">Turkey & Cheese Croissant Photo</option>
+              <option value="assets/images/srv-group-gaming.jpg">Multiplayer Party Lounge Photo</option>
+              <option value="assets/images/srv-engine-steam.jpg">Engine Bay Steam Detailing Photo</option>
+              <option value="assets/images/srv-wheel-alignment.jpg">3D Laser Wheel Alignment Photo</option>
+              <option value="assets/images/srv-headlight-polish.jpg">Headlight Restoration Photo</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-2.5 text-xs font-semibold cursor-pointer">
+            <input id="editSrvFeatured" type="checkbox" class="rounded border-slate-400 text-warm-orange focus:ring-warm-orange">
+            <span id="lblSrvFeaturedCheck">Show in Home "New & Popular Services"</span>
+          </label>
+          <button type="submit" class="w-full py-3 rounded-xl bg-warm-orange hover:bg-amber-400 text-slate-950 font-bold text-sm transition-all">
+            Save Service Changes
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Add / Manage Spot Modal -->
+    <div id="spotModal" class="hidden !mt-0 fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-700 p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <span class="font-mono text-xs text-amber-600 dark:text-warm-orange">FLOOR CAPACITY</span>
+            <h3 id="lblAddSpotHeading" class="font-display font-bold text-xl">Add / Manage Tables, Rooms & Bays</h3>
+          </div>
+          <button type="button" id="closeSpotModalBtn" class="p-1 text-slate-400 hover:text-white">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <form id="addLocationForm" class="space-y-3">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Department</label>
+              <select id="newLocDept" class="trio-select w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+                <option value="Cafe">Cafe</option>
+                <option value="PlayStation">PlayStation</option>
+                <option value="Auto Zone">Auto Zone</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">New Spot Name</label>
+              <input id="newLocName" type="text" required placeholder="e.g. VIP Room 6 or Table 07"
+                class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm">
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-warm-orange hover:bg-amber-400 text-slate-950 font-bold text-sm transition-all">
+            + Add Spot to System
+          </button>
+        </form>
+        <div id="locAddedMsg" class="hidden text-xs text-emerald-500 font-medium">Spot added!</div>
+        <div id="existingSpotsList" class="max-h-56 overflow-y-auto trio-scroll space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800"></div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Offer Modal -->
+    <div id="offerModal" class="hidden !mt-0 fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-700 p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto trio-scroll">
+        <div class="flex items-center justify-between">
+          <h3 id="offerModalHeading" class="font-display font-bold text-xl">Add / Edit Offer</h3>
+          <button type="button" id="closeOfferModalBtn" class="p-1 text-slate-400 hover:text-white">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <form id="offerEditorForm" class="space-y-3">
+          <input type="hidden" id="editOfferId">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Offer Title (EN) *</label>
+            <input id="editOfferTitle" type="text" required class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Offer Title (AR)</label>
+            <input id="editOfferTitleAr" type="text" class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Description (EN)</label>
+            <input id="editOfferDesc" type="text" class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Description (AR)</label>
+            <input id="editOfferDescAr" type="text" class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Badge (EN)</label>
+              <input id="editOfferBadge" type="text" placeholder="SAVE 20%" class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Badge (AR)</label>
+              <input id="editOfferBadgeAr" type="text" placeholder="وفر 20%" class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Department</label>
+              <select id="editOfferDept" class="trio-select w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-2.5 py-2 text-xs">
+                <option value="Cafe">Cafe</option>
+                <option value="PlayStation">PlayStation</option>
+                <option value="Auto Zone">Auto Zone</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Original (EGP)</label>
+              <input id="editOfferOrig" type="number" min="1" required class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-2.5 py-2 text-sm font-mono">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Offer (EGP)</label>
+              <input id="editOfferPrice" type="number" min="1" required class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-2.5 py-2 text-sm font-mono">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Offer Photo</label>
+            <select id="editOfferImage" class="trio-select w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+              <option value="assets/images/floor-auto.jpg">Auto Zone Foam & Detailing</option>
+              <option value="assets/images/floor-gaming.jpg">VIP PS5 Gaming Room</option>
+              <option value="assets/images/floor-cafe.jpg">TRIO Cafe Lounge</option>
+              <option value="assets/images/srv-food.jpg">Cafe Food & Sandwich</option>
+              <option value="assets/images/srv-coffee.jpg">Specialty Coffee</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm transition-all">
+            Save Offer
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Add / Edit Admin & Staff User Modal -->
+    <div id="userModal" class="hidden !mt-0 fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-700 p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="userModalHeading" class="font-display font-bold text-xl">Add / Edit Account</h3>
+          <button type="button" id="closeUserModalBtn" class="p-1 text-slate-400 hover:text-white">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <form id="userEditorForm" class="space-y-3">
+          <input type="hidden" id="editUserKey">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Username *</label>
+              <input id="editUsername" type="text" required placeholder="e.g. ahmed2"
+                class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm font-mono">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Password *</label>
+              <input id="editUserPass" type="text" required placeholder="••••••"
+                class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm font-mono">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Display Name (EN) *</label>
+              <input id="editUserLabel" type="text" required placeholder="Cafe Supervisor"
+                class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Display Name (AR)</label>
+              <input id="editUserLabelAr" type="text" placeholder="مشرف الكافيه"
+                class="w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Role & Department *</label>
+            <select id="editUserRole" class="trio-select w-full rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm">
+              <option value="admin">Admin (All Departments)</option>
+              <option value="cafe">Cafe Staff (Cafe)</option>
+              <option value="gaming">Gaming Staff (PlayStation)</option>
+              <option value="auto">Auto Zone Staff (Auto Zone)</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-warm-orange hover:bg-amber-400 text-slate-950 font-bold text-sm transition-all">
+            Save Account
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Admin Customer Detailed Invoice Modal -->
+    <div id="adminCustomerInvoiceModal" class="hidden !mt-0 fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-700 p-6 shadow-2xl space-y-4">
+        <div class="shrink-0 flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <span id="admInvBadge" class="font-mono text-xs text-amber-600 dark:text-warm-orange uppercase font-semibold">CUSTOMER DETAILED INVOICE</span>
+            <h3 id="admInvTitle" class="font-display font-bold text-xl mt-0.5"></h3>
+            <p id="admInvSub" class="font-mono text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+          </div>
+          <button type="button" id="closeAdmInvModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <div id="admInvItemsList" class="flex-1 min-h-0 space-y-2.5 overflow-y-auto trio-scroll pe-1"></div>
+
+        <div id="admInvDeptSplit" class="shrink-0 p-3.5 rounded-xl bg-slate-100 dark:bg-[#101827] border border-slate-200 dark:border-slate-800 space-y-1 text-xs font-mono"></div>
+
+        <div class="shrink-0 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div id="admInvTotals" class="flex flex-wrap items-center gap-4 text-xs font-mono"></div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="admInvCollectBtn" class="hidden px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition-all"></button>
+            <button type="button" id="admInvPrintBtn" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow flex items-center gap-1 transition-all">
+              <span class="material-symbols-outlined text-[16px]">print</span>
+              <span>Print</span>
+            </button>
+            <button type="button" id="closeAdmInvFooterBtn" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold text-xs"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin KPI Details Modal -->
+    <div id="adminKpiModal" class="hidden !mt-0 fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-4xl max-h-[85vh] flex flex-col rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-700 p-6 shadow-2xl space-y-4">
+        <div class="shrink-0 flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <span id="admKpiModalBadge" class="font-mono text-xs text-amber-600 dark:text-warm-orange uppercase font-semibold"></span>
+            <h3 id="admKpiModalTitle" class="font-display font-bold text-xl mt-0.5"></h3>
+          </div>
+          <button type="button" id="closeAdmKpiModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <div id="admKpiModalBody" class="flex-1 min-h-0 overflow-y-auto trio-scroll pe-1"></div>
+
+        <div class="shrink-0 flex justify-end pt-2 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" id="closeAdmKpiFooterBtn" class="px-5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold text-xs"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Business Analyst Floating Button & Drawer -->
+    <button type="button" id="openAiAnalystBtn"
+      class="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-display font-extrabold text-sm shadow-xl shadow-amber-500/25 transition-all hover:scale-105">
+      <span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+      <span id="lblAiBtn">AI Analyst</span>
+    </button>
+
+    <div id="aiAnalystDrawer" class="hidden fixed bottom-20 right-6 z-50 w-[92vw] max-w-md rounded-2xl bg-white dark:bg-[#1C2430] border border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden" style="height: 520px; max-height: 78vh;">
+      <!-- Header -->
+      <div class="px-4 py-3.5 bg-slate-100 dark:bg-[#101827] border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">smart_toy</span>
+          </div>
+          <div>
+            <h3 id="lblAiTitle" class="font-display font-bold text-sm">TRIO AI Business Analyst</h3>
+            <p id="lblAiSub" class="text-[10px] font-mono text-emerald-500">● Live Data Connected</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" id="closeAiDrawerBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-red-400">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages Area -->
+      <div id="aiChatMessages" class="flex-1 p-4 overflow-y-auto trio-scroll space-y-3 text-xs leading-relaxed"></div>
+
+      <!-- Quick Suggestions -->
+      <div id="aiQuickChips" class="px-3 py-2 border-t border-slate-200 dark:border-slate-800 flex gap-1.5 overflow-x-auto trio-scroll shrink-0"></div>
+
+      <!-- Input Form -->
+      <form id="aiChatForm" class="p-3 bg-slate-50 dark:bg-[#101827] border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 shrink-0">
+        <input id="aiUserInput" type="text" required placeholder="Ask about revenue, top items, VIP clients..."
+          class="flex-1 rounded-xl bg-white dark:bg-[#1C2430] border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs focus:border-amber-500 focus:ring-amber-500">
+        <button type="submit" class="p-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition-all flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">send</span>
+        </button>
+      </form>
+    </div>
+
+  </main>
+
+  <script src="js/app.js"></script>
+  <script>
+    const session = TrioApp.getSession();
+    if (!session || session.role !== 'admin') {
+      window.location.href = 'staff-portal.html';
+    }
+    TrioApp.renderNavbar('staff');
+
+
+    let activeAdminKpiMode = null;
+    window.openAdminKpiModal = function (mode) {
+      activeAdminKpiMode = mode;
+      renderAdminKpiModal();
+      document.getElementById('adminKpiModal').classList.remove('hidden');
+    };
+    window.setAdminOrderStatus = function (orderId, newStatus) {
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      const target = orders.find(o => o.id === orderId);
+      if (target) {
+        target.status = newStatus;
+        TrioApp.save(TrioApp.KEYS.ORDERS, orders);
+    
+    renderAdminDashboard();
+        renderAdminKpiModal();
+      }
+    };
+    function renderAdminKpiModal() {
+      if (!activeAdminKpiMode) return;
+      const t = TrioApp.t;
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      const badge = document.getElementById('admKpiModalBadge');
+      const title = document.getElementById('admKpiModalTitle');
+      const body = document.getElementById('admKpiModalBody');
+      document.getElementById('closeAdmKpiFooterBtn').textContent = t('Close', 'إغلاق');
+
+      if (activeAdminKpiMode === 'inprog') {
+        const inProgList = orders.filter(o => o.status === 'In Progress');
+        const onWayList = orders.filter(o => o.status === 'On The Way');
+        badge.textContent = t('LIVE OPERATIONS MONITOR', 'متابعة التشغيل المباشرة');
+        title.textContent = t('In-Progress vs. On The Way Orders', 'الطلبات قيد التنفيذ مقابل الطلبات في الطريق');
+        const renderCol = (o, nextSt, nextLbl, cls) => `
+          <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-[#222B3A] border border-slate-200 dark:border-slate-700 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[11px] text-slate-500">${o.id} • ${TrioApp.deptLabel(o.dept)}</span>
+              <span class="font-mono text-xs font-bold text-amber-500">${o.price} EGP</span>
+            </div>
+            <div class="font-bold text-sm">${o.serviceName} ×${o.qty || 1}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">${o.customerName} (${o.phone}) • ${o.location}</div>
+            <div class="text-[11px] font-mono text-sky-400">${TrioApp.orderedByLabel(o)}</div>
+            <div class="pt-1 flex justify-end">
+              <button type="button" onclick="setAdminOrderStatus('${o.id}', '${nextSt}')" class="px-3 py-1 rounded-lg text-xs font-bold ${cls}">${nextLbl}</button>
+            </div>
+          </div>
+        `;
+        body.innerHTML = `
+          <div class="grid md:grid-cols-2 gap-5 md:divide-x rtl:md:divide-x-reverse divide-slate-200 dark:divide-slate-800">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+                <span class="font-display font-bold text-base text-amber-500">${t('In Progress', 'قيد التنفيذ')}</span>
+                <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-bold">${inProgList.length}</span>
+              </div>
+              ${inProgList.length ? inProgList.map(o => renderCol(o, 'On The Way', t('On The Way →', 'في الطريق ←'), 'bg-sky-500 text-white')).join('') : `<p class="text-xs text-slate-500 p-4 text-center">${t('None', 'لا يوجد')}</p>`}
+            </div>
+            <div class="space-y-3 md:ps-5">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+                <span class="font-display font-bold text-base text-sky-400">${t('On The Way', 'في الطريق')}</span>
+                <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-400 font-bold">${onWayList.length}</span>
+              </div>
+              ${onWayList.length ? onWayList.map(o => renderCol(o, 'Completed', t('Completed ✓', 'مكتمل ✓'), 'bg-emerald-600 text-white')).join('') : `<p class="text-xs text-slate-500 p-4 text-center">${t('None', 'لا يوجد')}</p>`}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      let list = [];
+      if (activeAdminKpiMode === 'paid') {
+        list = orders.filter(o => o.paid && o.status !== 'Canceled');
+        badge.textContent = t('COLLECTED REVENUE', 'الإيرادات المحصلة');
+        title.textContent = t('All Paid Orders & Invoices', 'جميع الطلبات والفواتير المدفوعة');
+      } else if (activeAdminKpiMode === 'unpaid') {
+        list = orders.filter(o => !o.paid && o.status !== 'Canceled');
+        badge.textContent = t('OPEN FLOOR TABS', 'الحسابات المفتوحة بالصالة');
+        title.textContent = t('Unpaid Orders in Hall', 'الطلبات المفتوحة غير المدفوعة');
+      } else if (activeAdminKpiMode === 'completed') {
+        list = orders.filter(o => o.status === 'Completed');
+        badge.textContent = t('COMPLETED HISTORY', 'الطلبات المكتملة');
+        title.textContent = t('All Completed Orders', 'سجل جميع الطلبات المكتملة');
+      } else if (activeAdminKpiMode === 'canceled') {
+        list = orders.filter(o => o.status === 'Canceled');
+        badge.textContent = t('CANCELED LOG', 'سجل الملغي');
+        title.textContent = t('Canceled Orders', 'الطلبات الملغاة');
+      }
+
+      body.innerHTML = list.length ? `<div class="space-y-2.5">${list.map(o => `
+        <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-[#222B3A] border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs text-slate-500">${o.id}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-200 dark:bg-slate-800">${o.status}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono ${o.paid ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'}">${o.paid ? t('PAID', 'مدفوع') : t('UNPAID', 'غير مدفوع')}</span>
+            </div>
+            <div class="font-bold text-sm mt-1">${o.serviceName} ×${o.qty || 1}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">${o.customerName} (${o.phone}) • ${TrioApp.deptLabel(o.dept)} — ${o.location}</div>
+            <div class="text-[11px] font-mono text-sky-400 mt-0.5">${TrioApp.orderedByLabel(o)}${o.collectedBy ? ` • ${t('Collected at:', 'التحصيل في:')} ${TrioApp.deptLabel(o.collectedBy)}` : ''}</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-mono font-extrabold text-base text-amber-500 whitespace-nowrap">${o.price} EGP</span>
+            ${!o.paid && o.status !== 'Canceled' ? `<button type="button" onclick="settleCustomerInvoice('${o.phone}'); renderAdminKpiModal();" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">${t('Collect', 'تحصيل')}</button>` : ''}
+          </div>
+        </div>
+      `).join('')}</div>` : `<div class="p-8 text-center text-sm text-slate-500">${t('No orders in this category.', 'لا توجد طلبات في هذا التصنيف.')}</div>`;
+    }
+    document.getElementById('closeAdmKpiModalBtn').addEventListener('click', () => document.getElementById('adminKpiModal').classList.add('hidden'));
+    document.getElementById('closeAdmKpiFooterBtn').addEventListener('click', () => document.getElementById('adminKpiModal').classList.add('hidden'));
+
+    let currentMainView = 'orders';
+    let currentDeptTab = 'all';
+    let currentFilter = 'all';
+    let catalogDeptFilter = 'all';
+    let catalogSearchTerm = '';
+
+    window.setAdminMainView = function (view) {
+      currentMainView = view;
+      ['orders', 'catalog', 'users'].forEach(v => {
+        const el = document.getElementById('adminView' + v.charAt(0).toUpperCase() + v.slice(1));
+        const btn = document.getElementById('viewTab' + v.charAt(0).toUpperCase() + v.slice(1));
+        if (v === view) {
+          el.classList.remove('hidden');
+          btn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-warm-orange text-slate-950 shadow-sm';
+        } else {
+          el.classList.add('hidden');
+          btn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#222B3A]';
+        }
+      });
+      if (TrioApp.refreshSelects) TrioApp.refreshSelects();
+    };
+
+    function renderAdminDashboard() {
+      const t = TrioApp.t;
+      const lang = TrioApp.getLang();
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      const deptStatus = TrioApp.load(TrioApp.KEYS.DEPT_STATUS, TrioApp.DEFAULT_DEPT_STATUS);
+      const services = TrioApp.load(TrioApp.KEYS.SERVICES, TrioApp.DEFAULT_SERVICES);
+      const offers = TrioApp.load(TrioApp.KEYS.OFFERS, TrioApp.DEFAULT_OFFERS);
+      const usersMap = TrioApp.getUsers ? TrioApp.getUsers() : TrioApp.PORTAL_USERS;
+
+      // Static Translations
+      document.getElementById('adminBadge').textContent = t('MASTER CONTROL • ADMIN ACCESS', 'التحكم الكامل • صلاحية الأدمن');
+      document.getElementById('adminTitle').textContent = t('TRIO CENTER Admin Dashboard', 'لوحة تحكم الإدارة الرئيسية');
+      document.getElementById('lblResetDemo').textContent = t('Reset Demo Data', 'إعادة ضبط الداتا');
+      document.getElementById('lblExportXml').textContent = t('Export XML', 'تصدير XML');
+      document.getElementById('lblViewOrders').textContent = t('Orders, Invoices & Settlement', 'الطلبات والفواتير والتسويات');
+      document.getElementById('lblViewCatalog').textContent = t('Catalog, Spots & Offers', 'الأصناف والأماكن والعروض');
+      document.getElementById('lblViewUsers').textContent = t('Admins & Staff Accounts', 'إدارة الأدمن والموظفين');
+      document.getElementById('lblAddSrvBtn').textContent = t('+ Add New Service', '+ إضافة خدمة جديدة');
+      document.getElementById('lblAddSpotBtn').textContent = t('+ Add / Manage Spots', '+ إضافة / إدارة الأماكن');
+      document.getElementById('lblAddOfferBtn').textContent = t('+ Add New Offer', '+ إضافة عرض جديد');
+      document.getElementById('lblKpiPaid').textContent = t('COLLECTED REVENUE (PAID)', 'الإيرادات المحصلة (مدفوع)');
+      document.getElementById('lblKpiUnpaid').textContent = t('UNCOLLECTED IN HALL', 'حسابات مفتوحة بالصالة');
+      document.getElementById('lblKpiDone').textContent = t('COMPLETED ORDERS', 'الطلبات المكتملة');
+      document.getElementById('lblKpiInProg').textContent = t('IN-PROGRESS ORDERS', 'الطلبات قيد التنفيذ');
+      document.getElementById('lblKpiCancel').textContent = t('CANCELED ORDERS', 'الطلبات الملغاة');
+      document.getElementById('lblSwitchHeading').textContent = t('Department Operational Switches', 'تشغيل وإيقاف الأقسام');
+      document.getElementById('lblSwitchDesc').textContent = t('Toggle floor availability in real time.', 'تحكم فوري في فتح أو إيقاف أي قسم.');
+      document.getElementById('lblSettleHeading').textContent = t('Inter-Department Financial Settlement', 'تصفية الحسابات بين الأقسام');
+      document.getElementById('lblSettleDesc').textContent = t('Real-time revenue split across Cafe, Auto Zone & PlayStation.', 'توزيع الإيرادات والمستحقات بين الكافيه والسيارات والبلايستيشن.');
+      document.getElementById('lblUnifiedBadge').textContent = t('CONSOLIDATED BILLING', 'الفوترة الشاملة');
+      document.getElementById('lblUnifiedHeading').textContent = t('Unified Customer Invoices (Grouped by Name & Phone)', 'فواتير العملاء المجمعة بالاسم ورقم الهاتف');
+      document.getElementById('lblOrdersHeading').textContent = t('Department Orders & History', 'طلبات الأقسام والسجل الكامل');
+      document.getElementById('lblOrdersDesc').textContent = t('Filter by department, order status, or payment state.', 'فلترة حسب القسم أو حالة الطلب أو الدفع.');
+      document.getElementById('lblCatalogHeading').textContent = t('Manage Services, Prices, Images & Home Featured', 'إدارة الأصناف والأسعار والصور وقائمة الرئيسية');
+      document.getElementById('lblCatalogDesc').textContent = t('Filter by department or search by name to edit items, toggle Sold Out, or pin to Home.', 'فلترة حسب القسم أو البحث بالاسم لتعديل أي صنف أو إظهاره في الرئيسية.');
+      document.getElementById('catalogSearchInput').placeholder = t('Search service name...', 'ابحث عن اسم الصنف أو الخدمة...');
+      document.getElementById('lblAddSpotHeading').textContent = t('Add / Manage Tables, Rooms & Bays', 'إضافة / إدارة الطاولات والغرف والمحطات');
+      document.getElementById('lblOffersHeading').textContent = t('Exclusive Cross-Floor Offers', 'إدارة العروض والباقات الحصرية بالرئيسية');
+      document.getElementById('lblOffersDesc').textContent = t('Add, edit, or remove exclusive offers displayed on the Home page.', 'أضف أو عدّل أو احذف العروض الظاهرة في الصفحة الرئيسية.');
+      document.getElementById('lblUsersHeading').textContent = t('Admins & Department Staff Accounts', 'حسابات الأدمن وموظفي الأقسام');
+      document.getElementById('lblUsersDesc').textContent = t('Add new admin or staff accounts, or update existing usernames and passwords.', 'إضافة حسابات جديدة أو تعديل اسم المستخدم وكلمة المرور.');
+      document.getElementById('lblAddUserBtn').textContent = t('+ Add Account', '+ إضافة حساب');
+      document.getElementById('lblSrvFeaturedCheck').textContent = t('Show in Home "New & Popular Services"', 'إظهار في قائمة "أحدث الخدمات" بالرئيسية');
+
+      setAdminMainView(currentMainView);
+
+      // KPIs
+      const paidRev = orders.filter(o => o.paid && o.status !== 'Canceled').reduce((s, o) => s + Number(o.price || 0), 0);
+      const unpaidHall = orders.filter(o => !o.paid && o.status !== 'Canceled').reduce((s, o) => s + Number(o.price || 0), 0);
+      const completedCnt = orders.filter(o => o.status === 'Completed').length;
+      const inProgCnt = orders.filter(o => o.status === 'In Progress' || o.status === 'On The Way').length;
+      const canceledCnt = orders.filter(o => o.status === 'Canceled').length;
+
+      document.getElementById('kpiPaidRevenue').textContent = `${paidRev} EGP`;
+      document.getElementById('kpiUnpaidFloor').textContent = `${unpaidHall} EGP`;
+      document.getElementById('kpiCompletedCount').textContent = String(completedCnt);
+      document.getElementById('kpiInProgressCount').textContent = String(inProgCnt);
+      document.getElementById('kpiCanceledCount').textContent = String(canceledCnt);
+
+      // Department Switches
+      document.getElementById('deptSwitchesGrid').innerHTML = ['Auto Zone', 'Cafe', 'PlayStation'].map(dept => {
+        const isOn = deptStatus[dept] !== false;
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-[#222B3A] border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm whitespace-nowrap">${TrioApp.deptLabel(dept)}</div>
+              <div class="text-[10px] font-mono ${isOn ? 'text-emerald-500' : 'text-red-400'}">${isOn ? t('ACTIVE', 'مفتوح') : t('PAUSED', 'متوقف')}</div>
+            </div>
+            <button type="button" onclick="toggleDeptSwitch('${dept}')"
+              class="px-3 py-1.5 rounded-lg font-bold text-xs transition-all ${isOn ? 'bg-emerald-600 text-white' : 'bg-slate-600 text-slate-200'}">
+              ${isOn ? 'ON' : 'OFF'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // Inter-Department Settlement Grid + Cross-Department Cash Dues
+      const deptsList = ['Auto Zone', 'Cafe', 'PlayStation'];
+      const collectedAtDesk = { 'Auto Zone': 0, 'Cafe': 0, 'PlayStation': 0 };
+      const ledger = {};
+      deptsList.forEach(c => { ledger[c] = {}; deptsList.forEach(e => { ledger[c][e] = 0; }); });
+
+      orders.filter(o => o.paid && o.status !== 'Canceled').forEach(o => {
+        const earner = o.dept;
+        const collector = (o.collectedBy && deptsList.includes(o.collectedBy)) ? o.collectedBy : earner;
+        if (deptsList.includes(collector)) {
+          collectedAtDesk[collector] += Number(o.price || 0);
+          if (deptsList.includes(earner) && collector !== earner) {
+            ledger[collector][earner] += Number(o.price || 0);
+          }
+        }
+      });
+
+      document.getElementById('deptSettlementGrid').innerHTML = deptsList.map(dept => {
+        const dOrders = orders.filter(o => o.dept === dept && o.status !== 'Canceled');
+        const dPaid = dOrders.filter(o => o.paid).reduce((s, o) => s + Number(o.price || 0), 0);
+        const dUnpaid = dOrders.filter(o => !o.paid).reduce((s, o) => s + Number(o.price || 0), 0);
+        const dDesk = collectedAtDesk[dept] || 0;
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-[#222B3A] border border-slate-200 dark:border-slate-700 space-y-1.5">
+            <div class="font-bold text-xs pb-1 border-b border-slate-200 dark:border-slate-700">${TrioApp.deptLabel(dept)}</div>
+            <div class="flex items-center justify-between gap-1 font-mono text-[11px]">
+              <span class="text-slate-500 dark:text-slate-400">${t('Own Paid:', 'مستحق القسم:')}</span>
+              <span class="text-emerald-500 font-bold whitespace-nowrap">${dPaid} EGP</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 font-mono text-[11px]">
+              <span class="text-slate-500 dark:text-slate-400">${t('In Drawer:', 'بخزينة القسم:')}</span>
+              <span class="text-sky-400 font-bold whitespace-nowrap">${dDesk} EGP</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 font-mono text-[11px]">
+              <span class="text-slate-500 dark:text-slate-400">${t('Unpaid:', 'غير مدفوع:')}</span>
+              <span class="text-amber-500 font-bold whitespace-nowrap">${dUnpaid} EGP</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const crossLines = [];
+      for (let i = 0; i < deptsList.length; i++) {
+        for (let j = i + 1; j < deptsList.length; j++) {
+          const a = deptsList[i], b = deptsList[j];
+          const net = ledger[a][b] - ledger[b][a];
+          if (net !== 0) {
+            const debtor = net > 0 ? a : b;
+            const creditor = net > 0 ? b : a;
+            const amt = Math.abs(net);
+            crossLines.push(`<div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs py-1.5 border-b border-slate-200/60 dark:border-slate-800/80 last:border-0">
+              <span><strong class="text-amber-500">${TrioApp.deptLabel(debtor)}</strong> ${t('owes', 'عليه لصالح')} <strong class="text-emerald-500">${TrioApp.deptLabel(creditor)}</strong></span>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-warm-orange whitespace-nowrap">${amt} EGP</span>
+                <button type="button" onclick="settleCrossDues('${debtor}', '${creditor}')"
+                  class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold">
+                  ${t('Settle', 'تسوية')}
+                </button>
+              </div>
+            </div>`);
+          }
+        }
+      }
+      document.getElementById('deptCrossDues').innerHTML =
+        `<div class="font-mono text-[11px] uppercase font-bold text-amber-600 dark:text-warm-orange mb-1">${t('Cross-Department Dues (Who Owes Whom)', 'التسويات والمستحقات المتبادلة بين الأقسام')}</div>` +
+        (crossLines.length ? crossLines.join('') : `<div class="text-slate-500 dark:text-slate-400 font-mono">${t('All departments are balanced (0 EGP cross-dues).', 'لا توجد مستحقات متبادلة بين الأقسام حالياً (0 ج.م).')}</div>`);
+
+      // Unified Customer Invoices Grouped by Name + Phone
+      const grouped = {};
+      orders.filter(o => o.status !== 'Canceled').forEach(o => {
+        const key = `${o.phone}`;
+        if (!grouped[key]) {
+          grouped[key] = { customerName: o.customerName, phone: o.phone, depts: new Set(), items: 0, total: 0, paid: 0, unpaid: 0 };
+        }
+        grouped[key].depts.add(TrioApp.deptLabel(o.dept));
+        grouped[key].items += Number(o.qty || 1);
+        grouped[key].total += Number(o.price || 0);
+        if (o.paid) grouped[key].paid += Number(o.price || 0);
+        else grouped[key].unpaid += Number(o.price || 0);
+      });
+
+      document.getElementById('unifiedInvoicesHead').innerHTML = `
+        <th class="py-3 px-3">${t('Customer (Name & Phone)', 'العميل (الاسم والهاتف)')}</th>
+        <th class="py-3 px-3">${t('Departments', 'الأقسام')}</th>
+        <th class="py-3 px-3">${t('Items', 'الأصناف')}</th>
+        <th class="py-3 px-3">${t('Total Bill', 'الإجمالي')}</th>
+        <th class="py-3 px-3">${t('Paid / Remaining', 'المدفوع / المتبقي')}</th>
+        <th class="py-3 px-3">${t('Action', 'إجراء')}</th>
+      `;
+
+      document.getElementById('unifiedInvoicesBody').innerHTML = Object.values(grouped).map(g => `
+        <tr class="hover:bg-slate-100/60 dark:hover:bg-[#222B3A]/60">
+          <td class="py-3 px-3">
+            <button type="button" onclick="openAdminCustomerInvoice('${g.phone}')" class="text-start group">
+              <div class="font-bold text-amber-600 dark:text-warm-orange group-hover:underline flex items-center gap-1">
+                <span>${g.customerName}</span>
+                <span class="material-symbols-outlined text-[14px]">receipt_long</span>
+              </div>
+              <div class="font-mono text-xs text-slate-500">${g.phone}</div>
+            </button>
+          </td>
+          <td class="py-3 px-3 text-xs font-medium">${Array.from(g.depts).join(' • ')}</td>
+          <td class="py-3 px-3 font-mono text-xs">${g.items}</td>
+          <td class="py-3 px-3 font-mono font-bold whitespace-nowrap">${g.total} EGP</td>
+          <td class="py-3 px-3 font-mono text-xs whitespace-nowrap">
+            <span class="text-emerald-500 font-bold">${g.paid}</span> /
+            <span class="${g.unpaid > 0 ? 'text-amber-500 font-bold' : 'text-slate-400'}">${g.unpaid} EGP</span>
+          </td>
+          <td class="py-3 px-3">
+            ${g.unpaid > 0 ? `
+              <button type="button" onclick="settleCustomerInvoice('${g.phone}')"
+                class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all">
+                ${t('Collect Balance', 'تحصيل المتبقي')}
+              </button>
+            ` : `
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 font-mono text-xs font-semibold">${t('Settled', 'خالص')}</span>
+            `}
+          </td>
+        </tr>
+      `).join('');
+
+      // Department Tabs + Order Filters
+      const deptTabs = [
+        { id: 'all', label: t('All Depts', 'كل الأقسام') },
+        { id: 'Cafe', label: t('Cafe', 'الكافيه') },
+        { id: 'Auto Zone', label: t('Auto Zone', 'السيارات') },
+        { id: 'PlayStation', label: t('PlayStation', 'البلايستيشن') }
+      ];
+      document.getElementById('adminDeptTabs').innerHTML = deptTabs.map(dt => `
+        <button type="button" onclick="setAdminDeptTab('${dt.id}')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${currentDeptTab === dt.id ? 'bg-sky-500 text-white' : 'bg-slate-100 dark:bg-[#222B3A] text-slate-600 dark:text-slate-300'}">
+          ${dt.label}
+        </button>
+      `).join('');
+
+      const filters = [
+        { id: 'all', label: t('All', 'الكل') },
+        { id: 'Completed', label: t('Completed', 'مكتمل') },
+        { id: 'In Progress', label: t('In Progress', 'قيد التنفيذ') },
+        { id: 'Canceled', label: t('Canceled', 'ملغي') },
+        { id: 'paid', label: t('Paid', 'مدفوع') },
+        { id: 'unpaid', label: t('Unpaid', 'غير مدفوع') }
+      ];
+      document.getElementById('orderFilterBar').innerHTML = filters.map(f => `
+        <button type="button" onclick="setAdminFilter('${f.id}')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${currentFilter === f.id ? 'bg-warm-orange text-slate-950' : 'bg-slate-100 dark:bg-[#222B3A] text-slate-600 dark:text-slate-300'}">
+          ${f.label}
+        </button>
+      `).join('');
+
+      let filtered = currentDeptTab === 'all' ? orders : orders.filter(o => o.dept === currentDeptTab);
+      if (currentFilter === 'paid') filtered = filtered.filter(o => o.paid && o.status !== 'Canceled');
+      else if (currentFilter === 'unpaid') filtered = filtered.filter(o => !o.paid && o.status !== 'Canceled');
+      else if (currentFilter !== 'all') filtered = filtered.filter(o => o.status === currentFilter);
+
+      document.getElementById('adminOrdersHead').innerHTML = `
+        <th class="py-3 px-3">${t('Order ID', 'رقم الطلب')}</th>
+        <th class="py-3 px-3">${t('Customer', 'العميل')}</th>
+        <th class="py-3 px-3">${t('Department & Spot', 'القسم والمكان')}</th>
+        <th class="py-3 px-3">${t('Service', 'الخدمة')}</th>
+        <th class="py-3 px-3">${t('Amount', 'المبلغ')}</th>
+        <th class="py-3 px-3">${t('Status', 'الحالة')}</th>
+        <th class="py-3 px-3">${t('Payment', 'الدفع')}</th>
+      `;
+
+      document.getElementById('adminOrdersBody').innerHTML = filtered.map(o => `
+        <tr class="hover:bg-slate-100/60 dark:hover:bg-[#222B3A]/60">
+          <td class="py-3 px-3 font-mono text-xs text-amber-600 dark:text-warm-orange">${o.id}</td>
+          <td class="py-3 px-3">
+            <button type="button" onclick="openAdminCustomerInvoice('${o.phone}')" class="text-start group">
+              <div class="font-semibold group-hover:text-warm-orange group-hover:underline">${o.customerName}</div>
+              <div class="font-mono text-xs text-slate-500">${o.phone}</div>
+            </button>
+          </td>
+          <td class="py-3 px-3 text-xs">
+            <div class="font-semibold">${TrioApp.deptLabel(o.dept)}</div>
+            <div class="text-slate-500">${o.location}</div>${o.deliveryDept ? `<div class="text-[10px] font-mono text-sky-400 font-bold">🚚 ${t('Delivery to', 'توصيل لقسم')} ${TrioApp.deptLabel(o.deliveryDept)}</div>` : ''}
+          </td>
+          <td class="py-3 px-3"><div class="font-medium">${o.serviceName} ×${o.qty || 1}</div><div class="text-[11px] font-mono text-sky-400">${TrioApp.orderedByLabel(o)}</div></td>
+          <td class="py-3 px-3 font-mono font-bold whitespace-nowrap">${o.price} EGP</td>
+          <td class="py-3 px-3">
+            <span class="px-2.5 py-1 rounded-full text-xs font-mono font-semibold ${
+              o.status === 'Completed' ? 'bg-emerald-500/15 text-emerald-500' :
+              o.status === 'Canceled' ? 'bg-red-500/15 text-red-500' : 'bg-amber-500/15 text-amber-500'
+            }">${o.status}</span>
+          </td>
+          <td class="py-3 px-3">
+            <span class="px-2.5 py-1 rounded text-xs font-mono font-semibold ${o.paid ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'}">
+              ${o.paid ? t('Paid', 'مدفوع') : t('In Hall', 'معلق')}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+
+      // Catalog Dept Filter Bar
+      document.getElementById('catalogDeptFilterBar').innerHTML = deptTabs.map(dt => `
+        <button type="button" onclick="setCatalogDeptFilter('${dt.id}')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${catalogDeptFilter === dt.id ? 'bg-warm-orange text-slate-950' : 'bg-slate-100 dark:bg-[#222B3A] text-slate-600 dark:text-slate-300'}">
+          ${dt.label}
+        </button>
+      `).join('');
+
+      // Services Management Cards (Dept Filter + Search + Featured Pin + Sold Out + Edit)
+      let visibleServices = catalogDeptFilter === 'all' ? services : services.filter(s => s.dept === catalogDeptFilter);
+      if (catalogSearchTerm) {
+        const q = catalogSearchTerm.toLowerCase();
+        visibleServices = visibleServices.filter(s =>
+          (s.name && s.name.toLowerCase().includes(q)) ||
+          (s.nameAr && s.nameAr.toLowerCase().includes(q))
+        );
+      }
+
+      document.getElementById('adminServicesGrid').innerHTML = visibleServices.length ? visibleServices.map(s => {
+        const sName = lang === 'ar' ? (s.nameAr || s.name) : s.name;
+        const isSoldOut = s.soldOut === true;
+        const isFeatured = s.featured === true;
+        return `
+          <div class="rounded-xl bg-slate-100 dark:bg-[#222B3A] border ${isSoldOut ? 'border-red-500/50' : 'border-slate-200 dark:border-slate-700'} overflow-hidden flex flex-col justify-between">
+            <div class="relative h-32 bg-slate-900 ${isSoldOut ? 'grayscale opacity-70' : ''}">
+              <img src="${s.image}" alt="${sName}" class="w-full h-full object-cover">
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/65 text-white font-mono text-[10px]">${TrioApp.deptLabel(s.dept)}</span>
+              <span class="absolute top-2 right-2 font-mono font-extrabold text-xs bg-black/70 text-warm-orange px-2.5 py-0.5 rounded">${s.price} EGP</span>
+              ${isFeatured ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-mono text-[10px] font-bold">${t('HOME', 'بالرئيسية')}</span>` : ''}
+              ${isSoldOut ? `<div class="absolute inset-0 bg-black/45 flex items-center justify-center"><span class="sold-out-stamp sold-out-stamp-sm">${t('SOLD OUT', 'نفذت الكمية')}</span></div>` : ''}
+            </div>
+            <div class="p-3.5 space-y-2.5">
+              <div class="font-semibold text-sm truncate">${sName}</div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <button type="button" onclick="toggleAdminFeatured('${s.id}')" title="${t('Pin to Home New & Popular', 'تثبيت في الرئيسية')}"
+                  class="px-2 py-1 rounded-lg text-[11px] font-bold border ${isFeatured ? 'bg-amber-500/20 text-amber-500 border-amber-500/40' : 'bg-white dark:bg-[#101827] text-slate-400 border-slate-300 dark:border-slate-700'}">
+                  ★ ${isFeatured ? t('Home', 'رئيسية') : t('Pin', 'تثبيت')}
+                </button>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="toggleAdminSoldOut('${s.id}')"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${isSoldOut ? 'bg-emerald-600 text-white' : 'bg-red-500/15 text-red-500 border border-red-500/30'}">
+                    ${isSoldOut ? t('Restock', 'إتاحة') : t('Sold Out', 'نفذ')}
+                  </button>
+                  <button type="button" onclick="openEditService('${s.id}')"
+                    class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#101827] border border-slate-300 dark:border-slate-700 hover:border-warm-orange text-xs font-semibold">
+                    ${t('Edit', 'تعديل')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('') : `<div class="col-span-full p-8 text-center text-sm text-slate-500">${t('No matching services found.', 'لا توجد خدمات مطابقة للبحث.')}</div>`;
+
+      // Exclusive Offers Grid
+      document.getElementById('adminOffersGrid').innerHTML = offers.map(o => {
+        const title = lang === 'ar' ? (o.titleAr || o.title) : o.title;
+        const badge = lang === 'ar' ? (o.badgeAr || o.badge) : o.badge;
+        return `
+          <div class="rounded-xl bg-slate-100 dark:bg-[#222B3A] border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col justify-between">
+            <div class="relative h-32 bg-slate-900">
+              <img src="${o.image}" alt="${title}" class="w-full h-full object-cover">
+              <span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-warm-orange text-slate-950 font-mono text-[10px] font-bold">${badge}</span>
+              <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/65 text-white font-mono text-[10px]">${TrioApp.deptLabel(o.dept)}</span>
+            </div>
+            <div class="p-4 space-y-3">
+              <div>
+                <div class="font-bold text-sm">${title}</div>
+                <div class="font-mono text-xs mt-1">
+                  <span class="text-amber-600 dark:text-warm-orange font-bold">${o.offerPrice} EGP</span>
+                  <span class="text-slate-400 line-through ms-1.5">${o.originalPrice} EGP</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-700">
+                <button type="button" onclick="openEditOffer('${o.id}')"
+                  class="flex-1 py-1.5 rounded-lg bg-white dark:bg-[#101827] border border-slate-300 dark:border-slate-700 hover:border-warm-orange text-xs font-semibold">
+                  ${t('Edit', 'تعديل')}
+                </button>
+                <button type="button" onclick="deleteOffer('${o.id}')"
+                  class="px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-600 text-red-500 hover:text-white text-xs font-bold transition-colors">
+                  ${t('Delete', 'حذف')}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Admins & Staff Users Grid
+      const userEntries = Object.entries(usersMap);
+      document.getElementById('adminUsersGrid').innerHTML = userEntries.map(([key, u]) => {
+        const displayLabel = lang === 'ar' ? (u.labelAr || u.label) : u.label;
+        const roleBadge = u.role === 'admin' ? 'bg-purple-500/15 text-purple-400 border-purple-500/30' : 'bg-sky-500/15 text-sky-400 border-sky-500/30';
+        return `
+          <div class="rounded-xl bg-slate-100 dark:bg-[#222B3A] border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold border ${roleBadge}">${u.role.toUpperCase()}</span>
+                <h4 class="font-display font-bold text-base mt-1.5">${displayLabel}</h4>
+                <div class="text-xs text-slate-500 dark:text-slate-400">${TrioApp.deptLabel(u.dept)}</div>
+              </div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-white dark:bg-[#101827] border border-slate-200 dark:border-slate-800 font-mono text-xs space-y-1">
+              <div class="flex justify-between"><span class="text-slate-400">${t('User:', 'المستخدم:')}</span><span class="font-bold">${u.username}</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">${t('Pass:', 'كلمة المرور:')}</span><span class="font-bold text-amber-500">${u.password}</span></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openEditUser('${key}')"
+                class="flex-1 py-1.5 rounded-lg bg-white dark:bg-[#101827] border border-slate-300 dark:border-slate-700 hover:border-warm-orange text-xs font-semibold">
+                ${t('Edit', 'تعديل')}
+              </button>
+              <button type="button" onclick="deleteUserAccount('${key}')"
+                class="px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-600 text-red-500 hover:text-white text-xs font-bold transition-colors">
+                ${t('Delete', 'حذف')}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (TrioApp.refreshSelects) TrioApp.refreshSelects();
+    }
+
+    window.setAdminDeptTab = function (tab) {
+      currentDeptTab = tab;
+  
+    renderAdminDashboard();
+    };
+    window.setAdminFilter = function (f) {
+      currentFilter = f;
+  
+    renderAdminDashboard();
+    };
+    window.setCatalogDeptFilter = function (dept) {
+      catalogDeptFilter = dept;
+  
+    renderAdminDashboard();
+    };
+    document.getElementById('catalogSearchInput').addEventListener('input', (e) => {
+      catalogSearchTerm = e.target.value.trim();
+  
+    renderAdminDashboard();
+    });
+
+    window.settleCrossDues = function (debtor, creditor) {
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      orders.forEach(o => {
+        if (o.paid && o.status !== 'Canceled' && o.collectedBy === debtor && o.dept === creditor) {
+          o.collectedBy = creditor;
+        }
+      });
+      TrioApp.save(TrioApp.KEYS.ORDERS, orders);
+  
+    renderAdminDashboard();
+    };
+
+    window.openAdminCustomerInvoice = function (phone) {
+      const t = TrioApp.t;
+      const lang = TrioApp.getLang();
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      const services = TrioApp.load(TrioApp.KEYS.SERVICES, TrioApp.DEFAULT_SERVICES);
+      const custOrders = orders.filter(o => o.phone === phone && o.status !== 'Canceled');
+      if (custOrders.length === 0) return;
+
+      const total = custOrders.reduce((s, o) => s + Number(o.price || 0), 0);
+      const paid = custOrders.filter(o => o.paid).reduce((s, o) => s + Number(o.price || 0), 0);
+      const unpaid = total - paid;
+
+      document.getElementById('admInvBadge').textContent = t('CUSTOMER DETAILED INVOICE', 'تفاصيل فاتورة العميل');
+      document.getElementById('admInvTitle').textContent = custOrders[0].customerName;
+      document.getElementById('admInvSub').textContent = `${t('Phone:', 'الهاتف:')} ${phone} • ${custOrders.length} ${t('items', 'أصناف')}`;
+
+      const deptSplit = { 'Cafe': 0, 'Auto Zone': 0, 'PlayStation': 0 };
+      document.getElementById('admInvItemsList').innerHTML = custOrders.map(o => {
+        deptSplit[o.dept] = (deptSplit[o.dept] || 0) + Number(o.price || 0);
+        const matchedSrv = services.find(s => s.id === o.serviceId);
+        const displayName = lang === 'ar' && matchedSrv ? (matchedSrv.nameAr || o.serviceName) : o.serviceName;
+        const collectorInfo = o.paid && o.collectedBy ? ` • ${t('Collected at:', 'تم التحصيل في:')} ${TrioApp.deptLabel(o.collectedBy)}` : '';
+        return `
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-[#222B3A] border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="font-bold text-sm">${displayName} <span class="font-mono text-xs text-slate-400">×${o.qty || 1}</span></div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">${TrioApp.deptLabel(o.dept)} • ${o.location}${collectorInfo}</div>
+              <div class="text-[11px] font-mono text-sky-400 mt-0.5">${TrioApp.orderedByLabel(o)}</div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-200 dark:bg-slate-800">${o.status}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono ${o.paid ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'}">
+                  ${o.paid ? `${t('PAID', 'مدفوع')} (${o.paymentMethod || 'Cash'})` : t('UNPAID', 'غير مدفوع')}
+                </span>
+              </div>
+            </div>
+            <div class="text-end font-mono shrink-0">
+              <div class="font-bold text-sm text-amber-600 dark:text-warm-orange">${o.price} EGP</div>
+              <div class="text-[11px] text-slate-400">${o.unitPrice || o.price} × ${o.qty || 1}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('admInvDeptSplit').innerHTML =
+        `<div class="text-amber-600 dark:text-warm-orange font-bold mb-1">${t('Department Breakdown:', 'توزيع الأقسام:')}</div>` +
+        Object.entries(deptSplit).filter(([, v]) => v > 0).map(([d, v]) =>
+          `<div class="flex justify-between"><span>${TrioApp.deptLabel(d)}</span><span>${v} EGP</span></div>`
+        ).join('');
+
+      document.getElementById('admInvTotals').innerHTML = `
+        <span>${t('Total:', 'الإجمالي:')} <strong>${total} EGP</strong></span>
+        <span class="text-emerald-500">${t('Paid:', 'مدفوع:')} <strong>${paid} EGP</strong></span>
+        <span class="${unpaid > 0 ? 'text-amber-500' : 'text-slate-400'}">${t('Due:', 'متبقي:')} <strong>${unpaid} EGP</strong></span>
+      `;
+
+      const collectBtn = document.getElementById('admInvCollectBtn');
+      if (unpaid > 0) {
+        collectBtn.textContent = t(`Collect ${unpaid} EGP`, `تحصيل ${unpaid} ج.م`);
+        collectBtn.classList.remove('hidden');
+        collectBtn.onclick = () => {
+          settleCustomerInvoice(phone);
+          document.getElementById('adminCustomerInvoiceModal').classList.add('hidden');
+        };
+      } else {
+        collectBtn.classList.add('hidden');
+      }
+      document.getElementById('admInvPrintBtn').onclick = () => TrioApp.printReceipt(phone);
+      document.getElementById('closeAdmInvFooterBtn').textContent = t('Close', 'إغلاق');
+      document.getElementById('adminCustomerInvoiceModal').classList.remove('hidden');
+    };
+
+    document.getElementById('closeAdmInvModalBtn').addEventListener('click', () => document.getElementById('adminCustomerInvoiceModal').classList.add('hidden'));
+    document.getElementById('closeAdmInvFooterBtn').addEventListener('click', () => document.getElementById('adminCustomerInvoiceModal').classList.add('hidden'));
+
+    window.settleCustomerInvoice = function (phone) {
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      orders.forEach(o => {
+        if (o.phone === phone && o.status !== 'Canceled') {
+          o.paid = true;
+          o.paymentMethod = o.paymentMethod || 'Cash';
+          o.status = 'Completed';
+        }
+      });
+      TrioApp.save(TrioApp.KEYS.ORDERS, orders);
+  
+    renderAdminDashboard();
+    };
+    window.toggleAdminSoldOut = function (srvId) {
+      const services = TrioApp.load(TrioApp.KEYS.SERVICES, TrioApp.DEFAULT_SERVICES);
+      const target = services.find(s => s.id === srvId);
+      if (target) {
+        target.soldOut = !target.soldOut;
+        TrioApp.save(TrioApp.KEYS.SERVICES, services);
+    
+    renderAdminDashboard();
+      }
+    };
+    window.toggleAdminFeatured = function (srvId) {
+      const services = TrioApp.load(TrioApp.KEYS.SERVICES, TrioApp.DEFAULT_SERVICES);
+      const target = services.find(s => s.id === srvId);
+      if (target) {
+        target.featured = !target.featured;
+        TrioApp.save(TrioApp.KEYS.SERVICES, services);
+    
+    renderAdminDashboard();
+      }
+    };
+    window.toggleDeptSwitch = function (dept) {
+      const deptStatus = TrioApp.load(TrioApp.KEYS.DEPT_STATUS, TrioApp.DEFAULT_DEPT_STATUS);
+      deptStatus[dept] = deptStatus[dept] === false ? true : false;
+      TrioApp.save(TrioApp.KEYS.DEPT_STATUS, deptStatus);
+  
+    renderAdminDashboard();
+    };
+
+    // Service Modal (Add / Edit)
+    const srvModal = document.getElementById('serviceModal');
+    document.getElementById('openServiceModalBtn').addEventListener('click', () => {
+      document.getElementById('serviceModalHeading').textContent = TrioApp.t('Add New Service', 'إضافة خدمة جديدة');
+      document.getElementById('editSrvId').value = '';
+      document.getElementById('editSrvName').value = '';
+      document.getElementById('editSrvNameAr').value = '';
+      document.getElementById('editSrvPrice').value = '';
+      document.getElementById('editSrvFeatured').checked = false;
+      srvModal.classList.remove('hidden');
+      if (TrioApp.refreshSelects) TrioApp.refreshSelects();
+    });
+    document.getElementById('closeServiceModalBtn').addEventListener('click', () => srvModal.classList.add('hidden'));
+
+    window.openEditService = function (id) {
+      const services = TrioApp.load(TrioApp.KEYS.SERVICES, TrioApp.DEFAULT_SERVICES);
+      const s = services.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('serviceModalHeading').textContent = TrioApp.t('Edit Service', 'تعديل الخدمة');
+      document.getElementById('editSrvId').value = s.id;
+      document.getElementById('editSrvName').value = s.name;
+      document.getElementById('editSrvNameAr').value = s.nameAr || '';
+      document.getElementById('editSrvDept').value = s.dept;
+      document.getElementById('editSrvPrice').value = s.price;
+      document.getElementById('editSrvFeatured').checked = s.featured === true;
+      if (s.image) document.getElementById('editSrvImage').value = s.image;
+      srvModal.classList.remove('hidden');
+      if (TrioApp.refreshSelects) TrioApp.refreshSelects();
+    };
+
+    document.getElementById('serviceEditorForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editSrvId').value;
+      const name = document.getElementById('editSrvName').value.trim();
+      const nameAr = document.getElementById('editSrvNameAr').value.trim() || name;
+      const dept = document.getElementById('editSrvDept').value;
+      const price = Number(document.getElementById('editSrvPrice').value);
+      const image = document.getElementById('editSrvImage').value;
+      const featured = document.getElementById('editSrvFeatured').checked;
+
+      const services = TrioApp.load(TrioApp.KEYS.SERVICES, TrioApp.DEFAULT_SERVICES);
+      if (id) {
+        const target = services.find(x => x.id === id);
+        if (target) {
+          target.name = name;
+          target.nameAr = nameAr;
+          target.dept = dept;
+          target.price = price;
+          target.image = image;
+          target.featured = featured;
+        }
+      } else {
+        services.push({
+          id: 'srv-' + Date.now(),
+          dept,
+          name,
+          nameAr,
+          price,
+          icon: 'star',
+          image,
+          featured,
+          soldOut: false,
+          active: true
+        });
+      }
+      TrioApp.save(TrioApp.KEYS.SERVICES, services);
+      srvModal.classList.add('hidden');
+  
+    renderAdminDashboard();
+    });
+
+    // Spot Modal (Add / Manage Tables, Rooms, Bays)
+    const spotModal = document.getElementById('spotModal');
+    function renderSpotsModalList() {
+      const t = TrioApp.t;
+      const locations = TrioApp.load(TrioApp.KEYS.LOCATIONS, TrioApp.DEFAULT_LOCATIONS);
+      const dept = document.getElementById('newLocDept').value;
+      const list = locations[dept] || [];
+      document.getElementById('existingSpotsList').innerHTML = list.map((spot, idx) => `
+        <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-100 dark:bg-[#222B3A] text-xs">
+          <span class="font-medium">${spot}</span>
+          <button type="button" onclick="deleteSpot('${dept}', ${idx})" class="text-red-500 hover:underline font-bold">${t('Remove', 'حذف')}</button>
+        </div>
+      `).join('');
+    }
+    window.deleteSpot = function (dept, idx) {
+      const locations = TrioApp.load(TrioApp.KEYS.LOCATIONS, TrioApp.DEFAULT_LOCATIONS);
+      if (locations[dept]) {
+        locations[dept].splice(idx, 1);
+        TrioApp.save(TrioApp.KEYS.LOCATIONS, locations);
+        renderSpotsModalList();
+      }
+    };
+    document.getElementById('openSpotModalBtn').addEventListener('click', () => {
+      renderSpotsModalList();
+      spotModal.classList.remove('hidden');
+      if (TrioApp.refreshSelects) TrioApp.refreshSelects();
+    });
+    document.getElementById('closeSpotModalBtn').addEventListener('click', () => spotModal.classList.add('hidden'));
+    document.getElementById('newLocDept').addEventListener('change', renderSpotsModalList);
+
+    document.getElementById('addLocationForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const dept = document.getElementById('newLocDept').value;
+      const spot = document.getElementById('newLocName').value.trim();
+      if (!spot) return;
+      const locations = TrioApp.load(TrioApp.KEYS.LOCATIONS, TrioApp.DEFAULT_LOCATIONS);
+      locations[dept] = locations[dept] || [];
+      locations[dept].push(spot);
+      TrioApp.save(TrioApp.KEYS.LOCATIONS, locations);
+      document.getElementById('newLocName').value = '';
+      const msg = document.getElementById('locAddedMsg');
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 2000);
+      renderSpotsModalList();
+    });
+
+    // Offers Modal (Add / Edit / Delete)
+    const offerModal = document.getElementById('offerModal');
+    document.getElementById('openOfferModalBtn').addEventListener('click', () => {
+      document.getElementById('offerModalHeading').textContent = TrioApp.t('Add New Offer', 'إضافة عرض جديد');
+      document.getElementById('editOfferId').value = '';
+      document.getElementById('editOfferTitle').value = '';
+      document.getElementById('editOfferTitleAr').value = '';
+      document.getElementById('editOfferDesc').value = '';
+      document.getElementById('editOfferDescAr').value = '';
+      document.getElementById('editOfferBadge').value = 'SAVE 20%';
+      document.getElementById('editOfferBadgeAr').value = 'وفر 20%';
+      document.getElementById('editOfferOrig').value = '';
+      document.getElementById('editOfferPrice').value = '';
+      offerModal.classList.remove('hidden');
+      if (TrioApp.refreshSelects) TrioApp.refreshSelects();
+    });
+    document.getElementById('closeOfferModalBtn').addEventListener('click', () => offerModal.classList.add('hidden'));
+
+    window.openEditOffer = function (id) {
+      const offers = TrioApp.load(TrioApp.KEYS.OFFERS, TrioApp.DEFAULT_OFFERS);
+      const o = offers.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById('offerModalHeading').textContent = TrioApp.t('Edit Offer', 'تعديل العرض');
+      document.getElementById('editOfferId').value = o.id;
+      document.getElementById('editOfferTitle').value = o.title;
+      document.getElementById('editOfferTitleAr').value = o.titleAr || '';
+      document.getElementById('editOfferDesc').value = o.desc || '';
+      document.getElementById('editOfferDescAr').value = o.descAr || '';
+      document.getElementById('editOfferBadge').value = o.badge || '';
+      document.getElementById('editOfferBadgeAr').value = o.badgeAr || '';
+      document.getElementById('editOfferDept').value = o.dept;
+      document.getElementById('editOfferOrig').value = o.originalPrice;
+      document.getElementById('editOfferPrice').value = o.offerPrice;
+      if (o.image) document.getElementById('editOfferImage').value = o.image;
+      offerModal.classList.remove('hidden');
+      if (TrioApp.refreshSelects) TrioApp.refreshSelects();
+    };
+
+    window.deleteOffer = function (id) {
+      const offers = TrioApp.load(TrioApp.KEYS.OFFERS, TrioApp.DEFAULT_OFFERS).filter(x => x.id !== id);
+      TrioApp.save(TrioApp.KEYS.OFFERS, offers);
+  
+    renderAdminDashboard();
+    };
+
+    document.getElementById('offerEditorForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editOfferId').value;
+      const title = document.getElementById('editOfferTitle').value.trim();
+      const titleAr = document.getElementById('editOfferTitleAr').value.trim() || title;
+      const desc = document.getElementById('editOfferDesc').value.trim();
+      const descAr = document.getElementById('editOfferDescAr').value.trim() || desc;
+      const badge = document.getElementById('editOfferBadge').value.trim() || 'OFFER';
+      const badgeAr = document.getElementById('editOfferBadgeAr').value.trim() || badge;
+      const dept = document.getElementById('editOfferDept').value;
+      const originalPrice = Number(document.getElementById('editOfferOrig').value);
+      const offerPrice = Number(document.getElementById('editOfferPrice').value);
+      const image = document.getElementById('editOfferImage').value;
+
+      const offers = TrioApp.load(TrioApp.KEYS.OFFERS, TrioApp.DEFAULT_OFFERS);
+      if (id) {
+        const target = offers.find(x => x.id === id);
+        if (target) Object.assign(target, { title, titleAr, desc, descAr, badge, badgeAr, dept, originalPrice, offerPrice, image });
+      } else {
+        offers.push({ id: 'off-' + Date.now(), dept, badge, badgeAr, title, titleAr, desc, descAr, originalPrice, offerPrice, image });
+      }
+      TrioApp.save(TrioApp.KEYS.OFFERS, offers);
+      offerModal.classList.add('hidden');
+  
+    renderAdminDashboard();
+    });
+
+    // Admins & Staff Users Modal (Add / Edit / Delete)
+    const userModal = document.getElementById('userModal');
+    const roleToDept = { admin: 'All Departments', cafe: 'Cafe', gaming: 'PlayStation', auto: 'Auto Zone' };
+
+    document.getElementById('openUserModalBtn').addEventListener('click', () => {
+      document.getElementById('userModalHeading').textContent = TrioApp.t('Add New Account', 'إضافة حساب جديد');
+      document.getElementById('editUserKey').value = '';
+      document.getElementById('editUsername').value = '';
+      document.getElementById('editUserPass').value = '';
+      document.getElementById('editUserLabel').value = '';
+      document.getElementById('editUserLabelAr').value = '';
+      document.getElementById('editUserRole').value = 'cafe';
+      userModal.classList.remove('hidden');
+      if (TrioApp.refreshSelects) TrioApp.refreshSelects();
+    });
+    document.getElementById('closeUserModalBtn').addEventListener('click', () => userModal.classList.add('hidden'));
+
+    window.openEditUser = function (key) {
+      const usersMap = TrioApp.getUsers ? TrioApp.getUsers() : TrioApp.PORTAL_USERS;
+      const u = usersMap[key];
+      if (!u) return;
+      document.getElementById('userModalHeading').textContent = TrioApp.t('Edit Account', 'تعديل الحساب');
+      document.getElementById('editUserKey').value = key;
+      document.getElementById('editUsername').value = u.username;
+      document.getElementById('editUserPass').value = u.password;
+      document.getElementById('editUserLabel').value = u.label;
+      document.getElementById('editUserLabelAr').value = u.labelAr || '';
+      document.getElementById('editUserRole').value = u.role;
+      userModal.classList.remove('hidden');
+      if (TrioApp.refreshSelects) TrioApp.refreshSelects();
+    };
+
+    window.deleteUserAccount = function (key) {
+      const usersMap = TrioApp.getUsers ? TrioApp.getUsers() : { ...TrioApp.PORTAL_USERS };
+      const admins = Object.values(usersMap).filter(u => u.role === 'admin');
+      if (usersMap[key] && usersMap[key].role === 'admin' && admins.length <= 1) {
+        alert(TrioApp.t('Cannot delete the last admin account.', 'لا يمكن حذف آخر حساب أدمن في النظام.'));
+        return;
+      }
+      delete usersMap[key];
+      TrioApp.save(TrioApp.KEYS.USERS, usersMap);
+  
+    renderAdminDashboard();
+    };
+
+    document.getElementById('userEditorForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const key = document.getElementById('editUserKey').value || ('usr_' + Date.now());
+      const username = document.getElementById('editUsername').value.trim().toLowerCase();
+      const password = document.getElementById('editUserPass').value;
+      const label = document.getElementById('editUserLabel').value.trim();
+      const labelAr = document.getElementById('editUserLabelAr').value.trim() || label;
+      const role = document.getElementById('editUserRole').value;
+      const dept = roleToDept[role] || 'Cafe';
+
+      const usersMap = TrioApp.getUsers ? TrioApp.getUsers() : { ...TrioApp.PORTAL_USERS };
+      usersMap[key] = { username, password, label, labelAr, role, dept };
+      TrioApp.save(TrioApp.KEYS.USERS, usersMap);
+      userModal.classList.add('hidden');
+  
+    renderAdminDashboard();
+    });
+
+
+    // Reset Demo Data
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      const msg = TrioApp.t(
+        'Reset all orders, services, spots, offers, and accounts back to the original demo data?',
+        'هل تريد مسح التعديلات التجريبية وإرجاع كل الطلبات والأصناف والأماكن والحسابات للداتا الأصلية؟'
+      );
+      if (!confirm(msg)) return;
+      [
+        TrioApp.KEYS.SERVICES,
+        TrioApp.KEYS.CATALOG_VER,
+        TrioApp.KEYS.LOCATIONS,
+        TrioApp.KEYS.ORDERS,
+        TrioApp.KEYS.ORDERS_VER,
+        TrioApp.KEYS.DEPT_STATUS,
+        TrioApp.KEYS.OFFERS,
+        TrioApp.KEYS.USERS
+      ].forEach(k => { if (k) localStorage.removeItem(k); });
+      window.location.reload();
+    });
+
+    // XML Export (Downloads real .xml file + shows preview & scrolls to it)
+    document.getElementById('exportXmlBtn').addEventListener('click', () => {
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      const escXml = (v) => String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+      const xmlLines = ['<?xml version="1.0" encoding="UTF-8"?>', '<TrioCenterOrders>'];
+      orders.forEach(o => {
+        xmlLines.push(`  <Order id="${escXml(o.id)}" status="${escXml(o.status)}" paid="${escXml(o.paid)}">`);
+        xmlLines.push(`    <Customer>${escXml(o.customerName)}</Customer>`);
+        xmlLines.push(`    <Phone>${escXml(o.phone)}</Phone>`);
+        xmlLines.push(`    <Department>${escXml(o.dept)}</Department>`);
+        xmlLines.push(`    <Location>${escXml(o.location)}</Location>`);
+        xmlLines.push(`    <Service>${escXml(o.serviceName)}</Service>`);
+        xmlLines.push(`    <Qty>${escXml(o.qty || 1)}</Qty>`);
+        xmlLines.push(`    <Price>${escXml(o.price)}</Price>`);
+        xmlLines.push(`    <CreatedAt>${escXml(o.createdAt || '')}</CreatedAt>`);
+        xmlLines.push(`  </Order>`);
+      });
+      xmlLines.push('</TrioCenterOrders>');
+
+      const xmlContent = xmlLines.join('\n');
+
+      // 1. Show preview & scroll to it
+      const xmlPanel = document.getElementById('xmlPanel');
+      document.getElementById('xmlOutput').textContent = xmlContent;
+      xmlPanel.classList.remove('hidden');
+      xmlPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      // 2. Download actual .xml file
+      const blob = new Blob([xmlContent], { type: 'application/xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `trio-center-orders-${new Date().toISOString().slice(0, 10)}.xml`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('copyXmlBtn').addEventListener('click', () => {
+      const text = document.getElementById('xmlOutput').textContent;
+      if (navigator.clipboard && text) {
+        navigator.clipboard.writeText(text);
+        const btn = document.getElementById('copyXmlBtn');
+        btn.textContent = TrioApp.t('Copied!', 'تم النسخ!');
+        setTimeout(() => { btn.textContent = 'Copy XML'; }, 1500);
+      }
+    });
+    document.getElementById('closeXmlBtn').addEventListener('click', () => document.getElementById('xmlPanel').classList.add('hidden'));
+
+
+    // ==========================================
+    // AI BUSINESS ANALYST ENGINE (Local Smart Engine)
+    // ==========================================
+    const aiDrawer = document.getElementById('aiAnalystDrawer');
+    const aiMessages = document.getElementById('aiChatMessages');
+
+    document.getElementById('openAiAnalystBtn').addEventListener('click', () => {
+      aiDrawer.classList.toggle('hidden');
+      if (!aiMessages.children.length) initAiWelcome();
+    });
+    document.getElementById('closeAiDrawerBtn').addEventListener('click', () => aiDrawer.classList.add('hidden'));
+
+    function appendAiMsg(sender, text) {
+      const div = document.createElement('div');
+      const isUser = sender === 'user';
+      div.className = isUser
+        ? 'ms-auto max-w-[85%] rounded-2xl rounded-ee-sm bg-amber-500 text-slate-950 font-medium px-3.5 py-2.5 shadow-sm'
+        : 'me-auto max-w-[90%] rounded-2xl rounded-es-sm bg-slate-100 dark:bg-[#222B3A] border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 whitespace-pre-line';
+      div.textContent = text;
+      aiMessages.appendChild(div);
+      aiMessages.scrollTop = aiMessages.scrollHeight;
+      return div;
+    }
+
+    function buildLiveMetricsSnapshot() {
+      const orders = TrioApp.load(TrioApp.KEYS.ORDERS, TrioApp.DEFAULT_ORDERS);
+      const services = TrioApp.load(TrioApp.KEYS.SERVICES, TrioApp.DEFAULT_SERVICES);
+      const validOrders = orders.filter(o => o.status !== 'Canceled');
+      const canceledOrders = orders.filter(o => o.status === 'Canceled');
+
+      const totalPaid = validOrders.filter(o => o.paid).reduce((s, o) => s + Number(o.price || 0), 0);
+      const totalUnpaid = validOrders.filter(o => !o.paid).reduce((s, o) => s + Number(o.price || 0), 0);
+
+      const deptRev = { 'Cafe': 0, 'Auto Zone': 0, 'PlayStation': 0 };
+      const serviceStats = {};
+      const customerStats = {};
+
+      validOrders.forEach(o => {
+        const p = Number(o.price || 0);
+        const q = Number(o.qty || 1);
+        deptRev[o.dept] = (deptRev[o.dept] || 0) + p;
+
+        if (!serviceStats[o.serviceName]) serviceStats[o.serviceName] = { qty: 0, rev: 0, dept: o.dept };
+        serviceStats[o.serviceName].qty += q;
+        serviceStats[o.serviceName].rev += p;
+
+        if (!customerStats[o.phone]) customerStats[o.phone] = { name: o.customerName, phone: o.phone, total: 0, orders: 0, depts: new Set() };
+        customerStats[o.phone].total += p;
+        customerStats[o.phone].orders += 1;
+        customerStats[o.phone].depts.add(o.dept);
+      });
+
+      const topServices = Object.entries(serviceStats).sort((a, b) => b[1].rev - a[1].rev);
+      const topCustomers = Object.values(customerStats).sort((a, b) => b.total - a.total);
+      const soldOutItems = services.filter(s => s.soldOut).map(s => s.name);
+
+      return { totalOrders: orders.length, validCount: validOrders.length, canceledCount: canceledOrders.length, totalPaid, totalUnpaid, deptRev, topServices, topCustomers, soldOutItems };
+    }
+
+    function runLocalSmartAnalyst(query) {
+      const q = query.toLowerCase();
+      const t = TrioApp.t;
+      const m = buildLiveMetricsSnapshot();
+
+      if (q.includes('top') || q.includes('best') || q.includes('service') || q.includes('اكتر') || q.includes('أكثر') || q.includes('مبيعا') || q.includes('خدمة')) {
+        if (!m.topServices.length) return t('No active orders yet.', 'لا توجد طلبات مسجلة حتى الآن.');
+        const lines = m.topServices.slice(0, 4).map(([name, st], i) => `${i + 1}. ${name} (${TrioApp.deptLabel(st.dept)}) — ${st.qty}x | ${st.rev} EGP`);
+        return t(`Top Performing Services by Revenue:
+${lines.join('\n')}`, `أكثر الخدمات تحقيقاً للإيرادات:
+${lines.join('\n')}`);
+      }
+
+      if (q.includes('customer') || q.includes('vip') || q.includes('client') || q.includes('عميل') || q.includes('عملاء') || q.includes('زباين')) {
+        if (!m.topCustomers.length) return t('No customer data available.', 'لا توجد بيانات عملاء حالياً.');
+        const lines = m.topCustomers.slice(0, 3).map((c, i) => `${i + 1}. ${c.name} (${c.phone}) — ${c.total} EGP (${c.orders} orders)`);
+        const multiDept = m.topCustomers.filter(c => c.depts.size > 1).length;
+        return t(
+          `Top VIP Customers:
+${lines.join('\n')}
+
+Insight: ${multiDept} customer(s) used multiple departments in one visit.`,
+          `أفضل العملاء (VIP):
+${lines.join('\n')}
+
+ملاحظة ذكية: يوجد ${multiDept} عميل استخدموا أكثر من قسم في نفس الزيارة.`
+        );
+      }
+
+      if (q.includes('cancel') || q.includes('ملغي') || q.includes('الغاء') || q.includes('إلغاء') || q.includes('sold')) {
+        return t(
+          `Operations Alert:
+• Canceled Orders: ${m.canceledCount} out of ${m.totalOrders} total orders.
+• Sold Out Items: ${m.soldOutItems.length ? m.soldOutItems.join(', ') : 'None'}.`,
+          `تقرير التشغيل والمخزون:
+• الطلبات الملغاة: ${m.canceledCount} من إجمالي ${m.totalOrders} طلب.
+• أصناف نفذت كميتها (Sold Out): ${m.soldOutItems.length ? m.soldOutItems.join('، ') : 'لا يوجد'}.`
+        );
+      }
+
+      // Default comprehensive financial & cross-dept summary
+      const bestDept = Object.entries(m.deptRev).sort((a, b) => b[1] - a[1])[0];
+      return t(
+        `TRIO CENTER Live Summary:
+• Collected (Paid): ${m.totalPaid} EGP
+• Open Tabs (Unpaid): ${m.totalUnpaid} EGP
+• Revenue Split: Cafe (${m.deptRev['Cafe']} EGP) | Auto Zone (${m.deptRev['Auto Zone']} EGP) | PlayStation (${m.deptRev['PlayStation']} EGP)
+• Top Department: ${bestDept[0]} (${bestDept[1]} EGP)`,
+        `ملخص الأداء المالي المباشر لـ TRIO CENTER:
+• المحصل (مدفوع): ${m.totalPaid} ج.م
+• حسابات مفتوحة بالصالة: ${m.totalUnpaid} ج.م
+• توزيع الأقسام: الكافيه (${m.deptRev['Cafe']} ج.م) | السيارات (${m.deptRev['Auto Zone']} ج.م) | البلايستيشن (${m.deptRev['PlayStation']} ج.م)
+• القسم الأعلى دخلاً: ${TrioApp.deptLabel(bestDept[0])} (${bestDept[1]} ج.م)`
+      );
+    }
+
+    async function askAiAnalyst(userQuestion) {
+      return runLocalSmartAnalyst(userQuestion);
+    }
+
+    function initAiWelcome() {
+      const t = TrioApp.t;
+      document.getElementById('lblAiTitle').textContent = t('TRIO AI Business Analyst', 'محلل الأعمال الذكي AI');
+      document.getElementById('lblAiSub').textContent = t('● Live Data Connected', '● متصل ببيانات المركز الحية');
+      document.getElementById('aiUserInput').placeholder = t('Ask about revenue, top items, VIP clients...', 'اسأل عن الإيرادات، الأكثر مبيعاً، أفضل العملاء...');
+
+      aiMessages.innerHTML = '';
+      appendAiMsg('bot', t(
+        'Hello Admin! I am connected to TRIO CENTER live data. Ask me anything about revenue, top services, VIP customers, or department performance.',
+        'أهلاً بك يا أدمن! أنا متصل ببيانات TRIO CENTER الحية الآن. اسألني عن الإيرادات، أكثر الخدمات مبيعاً، أفضل العملاء، أو أداء الأقسام.'
+      ));
+
+      const chips = [
+        { label: t('Financial Summary', 'ملخص الأرباح'), q: 'Give me a financial summary' },
+        { label: t('Top Services', 'الأكثر مبيعاً'), q: 'What are the top selling services?' },
+        { label: t('VIP Customers', 'أفضل العملاء'), q: 'Who are our top VIP customers?' },
+        { label: t('Canceled & Stock', 'الملغي والمخزون'), q: 'Check canceled orders and sold out items' }
+      ];
+      document.getElementById('aiQuickChips').innerHTML = chips.map(c => `
+        <button type="button" data-q="${c.q}" class="ai-chip shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#222B3A] hover:border-amber-500 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold transition-all">
+          ${c.label}
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.ai-chip').forEach(btn => {
+        btn.addEventListener('click', () => handleAiSubmit(btn.getAttribute('data-q')));
+      });
+    }
+
+    async function handleAiSubmit(question) {
+      if (!question.trim()) return;
+      appendAiMsg('user', question);
+      const loadingBubble = appendAiMsg('bot', TrioApp.t('Analyzing live data...', 'جاري تحليل البيانات الحية...'));
+      const answer = await askAiAnalyst(question);
+      loadingBubble.textContent = answer;
+      aiMessages.scrollTop = aiMessages.scrollHeight;
+    }
+
+    document.getElementById('aiChatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('aiUserInput');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      handleAiSubmit(q);
+    });
+
+    renderAdminDashboard();
+    window.addEventListener('trio:langchange', () => { renderAdminDashboard(); initAiWelcome(); });
+    window.addEventListener('storage', (e) => {
+      if (e.key && e.key.startsWith('trio_')) {
+    
+    renderAdminDashboard();
+        if (activeAdminKpiMode) renderAdminKpiModal();
+      }
+    });
+  </script>
+</body>
+</html>
